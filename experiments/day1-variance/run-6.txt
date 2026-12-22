@@ -1,0 +1,1 @@
+﻿{"amount": 143.56, "fee": 2.87, "currency": "PLN", "rounding": "half-up"}

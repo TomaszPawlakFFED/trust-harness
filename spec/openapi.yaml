@@ -1,0 +1,281 @@
+openapi: 3.1.0
+info:
+  title: Kalkulator opłat za płatność
+  version: 0.2.0
+  description: |
+    Liczy opłatę za metodę płatności i sumę do zapłaty.
+    Reguły (R), decyzje (A) i numery przykładów pochodzą ze specyfikacji `spec/fee-calculator.md`.
+    W razie rozbieżności specyfikacja ma pierwszeństwo przed tym plikiem (A20).
+
+    Wszystkie kwoty są w PLN, wyrażone w złotych, jako liczby z kropką dziesiętną (R1).
+servers:
+  - url: /
+security: []
+tags:
+  - name: fees
+    description: Opłaty za metodę płatności
+
+paths:
+  /fees/calculate:
+    post:
+      tags: [fees]
+      operationId: calculateFee
+      summary: Oblicz opłatę i sumę do zapłaty
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeRequest'
+            examples:
+              przyklad-1-karta:
+                $ref: '#/components/examples/Przyklad1KartaRequest'
+              przyklad-3-gotowka:
+                $ref: '#/components/examples/Przyklad3GotowkaRequest'
+              przyklad-4-blik:
+                $ref: '#/components/examples/Przyklad4BlikRequest'
+              przyklad-6-przelew:
+                $ref: '#/components/examples/Przyklad6PrzelewRequest'
+      responses:
+        '200':
+          description: Opłata i suma dla poprawnego wejścia (R7, R8).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeResponse'
+              examples:
+                przyklad-1-karta:
+                  $ref: '#/components/examples/Przyklad1KartaResponse'
+                przyklad-3-gotowka:
+                  $ref: '#/components/examples/Przyklad3GotowkaResponse'
+                przyklad-4-blik:
+                  $ref: '#/components/examples/Przyklad4BlikResponse'
+                przyklad-6-przelew:
+                  $ref: '#/components/examples/Przyklad6PrzelewResponse'
+        '400':
+          $ref: '#/components/responses/RejectedInput'
+
+components:
+  schemas:
+    FeeRequest:
+      type: object
+      description: |
+        Poprawne wejście. Wejście odrzucone według R9–R12 daje odpowiedź 400.
+
+        Schemat jest dokumentacją (R16). Nie należy nim walidować żądań przed wywołaniem funkcji `calculateFee`,
+        bo klient nie dostałby kodów błędów w kolejności z R13. Zgodność ze schematem nie gwarantuje
+        odpowiedzi 200: `143.567` jest z nim zgodne, a daje `INVALID_AMOUNT`.
+      required: [amount, paymentMethod]
+      properties:
+        amount:
+          type: number
+          minimum: 50
+          maximum: 1000
+          description: |
+            Kwota koszyka, od 50,00 zł do 1000,00 zł włącznie (R2), najwyżej 2 miejsca po przecinku.
+            Liczy się wartość, nie zapis: `143.560` to `143.56` (R1).
+
+            Limit miejsc po przecinku celowo nie jest zapisany jako `multipleOf: 0.01`. Walidatory liczące
+            na liczbach zmiennoprzecinkowych mogłyby odrzucić poprawną kwotę koszyka, czego zabrania specyfikacja.
+        paymentMethod:
+          type: string
+          pattern: '^([Kk][Aa][Rr][Tt][Aa]|[Bb][Ll][Ii][Kk]|[Pp][Rr][Zz][Ee][Ll][Ee][Ww]|[Gg][Oo][Tt][Óó][Ww][Kk][Aa])$'
+          description: |
+            Metoda płatności: `Karta`, `Blik`, `Przelew` albo `Gotówka`.
+            Wielkość liter nie ma znaczenia (R3), dlatego jest tu wzorzec zamiast `enum`.
+            Poza tym nazwa musi się zgadzać dokładnie (R10).
+
+    FeeResponse:
+      type: object
+      description: |
+        Wynik dla poprawnego wejścia. Pole `surcharge` występuje zawsze dla metody `Gotówka` i nigdy dla innych (R8).
+        Schemat tego nie sprawdza, bo odpowiedź nie zawiera metody płatności.
+      additionalProperties: false
+      required: [fee, total]
+      properties:
+        fee:
+          type: number
+          minimum: 2
+          maximum: 20
+          description: Opłata po zaokrągleniu w górę do pełnego grosza i zastosowaniu limitów (R4–R6), bez dodatkowej opłaty z `surcharge`.
+        total:
+          type: number
+          minimum: 52
+          maximum: 1025
+          description: Suma, czyli kwota koszyka + opłata, a dla metody `Gotówka` także dodatkowa opłata (R7).
+        surcharge:
+          $ref: '#/components/schemas/Surcharge'
+
+    Surcharge:
+      type: object
+      description: |
+        Osobna pozycja zwracana tylko dla metody `Gotówka` (R8). Kwota jest doliczana do `total`
+        obok `fee` i nie wchodzi w skład `fee`.
+      additionalProperties: false
+      required: [label, amount]
+      properties:
+        label:
+          type: string
+          const: Dodatkowa opłata
+        amount:
+          type: number
+          description: Kwota dodatkowej opłaty z R8. To nie jest kwota koszyka, którą oznacza `amount` w żądaniu.
+
+    ErrorResponse:
+      description: |
+        Odrzucone wejście (R9–R12) albo nieczytelne żądanie (R17).
+        Gdy wejście łamie kilka reguł naraz, zwracany jest tylko pierwszy błąd
+        w kolejności: `EMPTY_AMOUNT`, `INVALID_AMOUNT`, `AMOUNT_OUT_OF_RANGE`, `UNKNOWN_PAYMENT_METHOD` (R13).
+        `MALFORMED_REQUEST` zwraca sam endpoint, zanim wywoła funkcję (R17).
+      oneOf:
+        - $ref: '#/components/schemas/EmptyAmountError'
+        - $ref: '#/components/schemas/InvalidAmountError'
+        - $ref: '#/components/schemas/AmountOutOfRangeError'
+        - $ref: '#/components/schemas/UnknownPaymentMethodError'
+        - $ref: '#/components/schemas/MalformedRequestError'
+      discriminator:
+        propertyName: code
+        mapping:
+          EMPTY_AMOUNT: '#/components/schemas/EmptyAmountError'
+          INVALID_AMOUNT: '#/components/schemas/InvalidAmountError'
+          AMOUNT_OUT_OF_RANGE: '#/components/schemas/AmountOutOfRangeError'
+          UNKNOWN_PAYMENT_METHOD: '#/components/schemas/UnknownPaymentMethodError'
+          MALFORMED_REQUEST: '#/components/schemas/MalformedRequestError'
+
+    EmptyAmountError:
+      type: object
+      additionalProperties: false
+      description: 'Brak kwoty koszyka: wartość niepodana, `null` albo pusty tekst `""` (R12).'
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: EMPTY_AMOUNT
+        error:
+          type: string
+          const: Pusta kwota
+
+    InvalidAmountError:
+      type: object
+      additionalProperties: false
+      description: Kwota koszyka nie jest liczbą (także gdy jest niepustym tekstem), jest ujemna albo ma więcej niż 2 miejsca po przecinku (R9).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: INVALID_AMOUNT
+        error:
+          type: string
+          const: Liczba nie spełnia warunku
+
+    AmountOutOfRangeError:
+      type: object
+      additionalProperties: false
+      description: Kwota koszyka od 0 zł do 49,99 zł albo powyżej 1000,00 zł (R11).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: AMOUNT_OUT_OF_RANGE
+        error:
+          type: string
+          const: Kwota spoza zakresu
+
+    UnknownPaymentMethodError:
+      type: object
+      additionalProperties: false
+      description: Brak metody płatności albo metoda spoza R3 (R10).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: UNKNOWN_PAYMENT_METHOD
+        error:
+          type: string
+          const: Nieznana metoda płatności
+
+    MalformedRequestError:
+      type: object
+      additionalProperties: false
+      description: Body puste, niebędące poprawnym JSON-em albo obiektem, lub typ inny niż `application/json` (R17).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: MALFORMED_REQUEST
+        error:
+          type: string
+          const: Niepoprawne żądanie
+
+  responses:
+    RejectedInput:
+      description: Odrzucone wejście (R9–R12) albo nieczytelne żądanie (R17). Odpowiedź nie zawiera opłaty ani sumy.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            przyklad-7-zero:
+              $ref: '#/components/examples/Przyklad7ZeroResponse'
+            przyklad-8-kwota-ujemna:
+              $ref: '#/components/examples/Przyklad8KwotaUjemnaResponse'
+            przyklad-9-trzy-miejsca:
+              $ref: '#/components/examples/Przyklad9TrzyMiejscaResponse'
+            przyklad-10-nieznana-metoda:
+              $ref: '#/components/examples/Przyklad10NieznanaMetodaResponse'
+            r12-brak-kwoty:
+              $ref: '#/components/examples/R12BrakKwotyResponse'
+            r13-kilka-bledow:
+              $ref: '#/components/examples/R13KilkaBledowResponse'
+            r17-nieczytelne-zadanie:
+              $ref: '#/components/examples/R17NieczytelneZadanieResponse'
+
+  examples:
+    Przyklad1KartaRequest:
+      summary: 'Przykład 1: 143,56 zł, Karta'
+      value: { amount: 143.56, paymentMethod: Karta }
+    Przyklad1KartaResponse:
+      summary: 'Przykład 1: 2% = 2,8712 zł, w górę do 2,88 zł'
+      value: { fee: 2.88, total: 146.44 }
+    Przyklad3GotowkaRequest:
+      summary: 'Przykład 3: 200,00 zł, Gotówka'
+      value: { amount: 200.00, paymentMethod: Gotówka }
+    Przyklad3GotowkaResponse:
+      summary: 'Przykład 3: 2% = 4,00 zł oraz osobno „Dodatkowa opłata” 5,00 zł'
+      value:
+        fee: 4.00
+        total: 209.00
+        surcharge: { label: Dodatkowa opłata, amount: 5.00 }
+    Przyklad4BlikRequest:
+      summary: 'Przykład 4: 100,00 zł, Blik'
+      value: { amount: 100.00, paymentMethod: Blik }
+    Przyklad4BlikResponse:
+      summary: 'Przykład 4: 0% podniesione do minimum 2,00 zł'
+      value: { fee: 2.00, total: 102.00 }
+    Przyklad6PrzelewRequest:
+      summary: 'Przykład 6: 1000,00 zł, Przelew'
+      value: { amount: 1000.00, paymentMethod: Przelew }
+    Przyklad6PrzelewResponse:
+      summary: 'Przykład 6: 5% = 50,00 zł, obniżone do maksimum 20,00 zł'
+      value: { fee: 20.00, total: 1020.00 }
+    Przyklad7ZeroResponse:
+      summary: 'Przykład 7: 0,00 zł, Karta'
+      value: { code: AMOUNT_OUT_OF_RANGE, error: Kwota spoza zakresu }
+    Przyklad8KwotaUjemnaResponse:
+      summary: 'Przykład 8: -10,00 zł, Karta'
+      value: { code: INVALID_AMOUNT, error: Liczba nie spełnia warunku }
+    Przyklad9TrzyMiejscaResponse:
+      summary: 'Przykład 9: 143,567 zł, Karta'
+      value: { code: INVALID_AMOUNT, error: Liczba nie spełnia warunku }
+    Przyklad10NieznanaMetodaResponse:
+      summary: 'Przykład 10: 143,56 zł, Czek'
+      value: { code: UNKNOWN_PAYMENT_METHOD, error: Nieznana metoda płatności }
+    R12BrakKwotyResponse:
+      summary: 'Spoza tabeli przykładów: brak kwoty koszyka (R12)'
+      value: { code: EMPTY_AMOUNT, error: Pusta kwota }
+    R13KilkaBledowResponse:
+      summary: 'Spoza tabeli przykładów: 10,567 zł łamie R9 i R11, zwracany jest pierwszy błąd (R13)'
+      value: { code: INVALID_AMOUNT, error: Liczba nie spełnia warunku }
+    R17NieczytelneZadanieResponse:
+      summary: 'Spoza tabeli przykładów: niepoprawny JSON (R17)'
+      value: { code: MALFORMED_REQUEST, error: Niepoprawne żądanie }

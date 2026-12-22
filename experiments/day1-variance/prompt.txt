@@ -1,0 +1,4 @@
+Opłata za płatność kartą wynosi 2% kwoty koszyka i jest zaokrąglana do grosza.
+Koszyk ma wartość 143,56 zł. Oblicz opłatę.
+Odpowiedz WYŁĄCZNIE obiektem JSON, bez żadnego innego tekstu, w formacie:
+{"amount": <liczba>, "fee": <liczba>, "currency": "PLN", "rounding": "<up|half-up|down>"}
