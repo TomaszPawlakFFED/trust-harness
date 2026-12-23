@@ -1,0 +1,8 @@
+{
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.agent.config.ts" },
+  "mutate": ["src/fee-calculator.ts"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress", "html"],
+  "htmlReporter": { "fileName": "reports/mutation/agent.html" }
+}

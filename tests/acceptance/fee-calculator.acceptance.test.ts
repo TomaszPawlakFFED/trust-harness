@@ -77,3 +77,19 @@ describe('Przypadki spoza tabeli przykładów', () => {
     expect(calculateFee(143.56, method)).toStrictEqual(expected);
   });
 });
+
+
+describe('Uzupełnienie po testach mutacyjnych (dzień 4)', () => {
+  it.each([
+    'Karta kredytowa', 'Kredytowa karta',
+    'Blik na telefon', 'Szybki Blik',
+    'Przelew bankowy', 'Szybki przelew',
+    'Gotówka przy odbiorze', 'Tylko gotówka',
+  ])('R10: „%s” to nieznana metoda', (method) => {
+    expect(calculateFee(143.56, method)).toStrictEqual(UNKNOWN_PAYMENT_METHOD);
+  });
+
+  it('R10: tablica z nazwą metody to nieznana metoda', () => {
+    expect(calculateFee(143.56, ['Karta'])).toStrictEqual(UNKNOWN_PAYMENT_METHOD);
+  });
+});
