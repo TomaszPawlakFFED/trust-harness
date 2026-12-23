@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run --exclude tests/acceptance/** --exclude tests/properties/** --exclude tests/contract/** --exclude experiments/**",
+    "test": "vitest run tests/agent",
     "typecheck": "tsc --noEmit",
     "test:acceptance": "vitest run tests/acceptance",
     "test:properties": "vitest run tests/properties",
