@@ -8,11 +8,11 @@
 ## Wyniki
 | Miara | Wynik |
 | --- | --- |
-| Odpowiedzi łamiące schemat | X / 10 |
-| Rodzaje błędów | np. blok ```json, tekst przed JSON-em, liczba jako tekst |
-| Opłata 2,88 (w górę) | Y / 10 |
-| Opłata 2,87 (zwykłe zaokrąglenie) | Z / 10 |
-| Inne wyniki | … |
+| Odpowiedzi łamiące schemat | 0 / 10 |
+| Rodzaje błędów | brak |
+| Opłata 2,88 (w górę) | 0 / 10 |
+| Opłata 2,87 (zwykłe zaokrąglenie) | 10 / 10 |
+| Inne wyniki | brak |
 
 ## Wnioski
 1. Format: …
