@@ -7,4 +7,5 @@ Każdy wpis: co agent zrobił źle albo dopowiedział od siebie, skąd o tym wie
 | 2026-12-21 | 0 | … (co poszło nie tak przy teście rozruchowym, jeśli coś było) | … | … | … |
 | 2026-12-21 | 1 | 10/10 odpowiedzi: opłata 2,87 zamiast 2,88. Model wybrał zwykłe zaokrąglenie, bo prompt mówił tylko „do grosza” | check.mjs + ręczne przeliczenie | Zero rozrzutu, ale powtarzalny błąd założenia. Testy agenta by go „potwierdziły” | Kierunek zaokrąglenia zapisany jawnie w specyfikacji + przykład 143,56 → 2,88 |
 | 2026-12-22 | 1 | … (co EGM dopisał w specyfikacji bez pokrycia w briefie) | review EGM / moje czytanie | … | … |
-| 2026-12-22 | 1 | … (najważniejsze sprzeczności lub synonimy z IREB) | szablony IREB | … | … |
+| 2026-12-22 | 1 | … (najważniejsze sprzeczności lub synonimy z IREB) | szablony IREB | … | … | 
+| 2026-12-23 | 3 | Agent zauważył, że w `spec/interface.md` nie ma sekcji „Endpoint”, i zapytał o nazwę eksportu, zamiast ją wymyślić. | Jego pytanie w sesji, przed napisaniem kodu | Na plus: nazwa w kodzie zgadza się z testami kontraktu | Przed startem agenta sprawdzam przez `Select-String`, czy zmiany w `spec/` są zapisane na dysku |

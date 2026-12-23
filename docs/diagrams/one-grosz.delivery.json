@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "286ce6e9-de8e-4024-baf4-09e534f20389",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "C:\\Users\\Tomasz\\AppData\\Local\\Temp\\claude\\s\\268812707485\\scratchpad\\og\\candidate.archify.md",
+  "output": "C:\\projects\\trust-harness\\docs\\diagrams\\one-grosz.html",
+  "specification": {
+    "sha256": "3e6b675f242c694b5b6868100d062dcec4172b277b22fa1d8b8ed4156f4f8dc4",
+    "bytes": 3616
+  },
+  "artifact": {
+    "sha256": "36070b2b9d6ffbc6e64bedd09eac2f05871a09def34d95f8bd0eb9341a49694f",
+    "bytes": 796512
+  },
+  "explainer": {
+    "preparedSha256": "a9ab434ff4d3fdacac04f533598db3b4f6ff10f0d8abf55db8c3613f07fe7762",
+    "dependencies": [
+      {
+        "kind": "repository",
+        "id": "readme",
+        "path": "experiments/day1-variance/README.md",
+        "revision": "2dc611ae696de732e29fd5629c8363e88ffc54c2",
+        "sha256": "4144bb8da5b9612551fa8c99c8a847b2090f1358967c450d6e2fdf87061127ab",
+        "bytes": 812
+      },
+      {
+        "kind": "repository",
+        "id": "prompt",
+        "path": "experiments/day1-variance/prompt.txt",
+        "revision": "2dc611ae696de732e29fd5629c8363e88ffc54c2",
+        "sha256": "549a049ae3721bd14159ca477d2700450aeaa0ec0664a4eab2eb783593232715",
+        "bytes": 300
+      },
+      {
+        "kind": "repository",
+        "id": "run",
+        "path": "experiments/day1-variance/run-1.txt",
+        "revision": "2dc611ae696de732e29fd5629c8363e88ffc54c2",
+        "sha256": "4cefcb4a8e8d5cdedac8fe1c3d2c0d0ed01a006e2e303110b75c6526a7064127",
+        "bytes": 73
+      },
+      {
+        "kind": "repository",
+        "id": "r4",
+        "path": "spec/fee-calculator.md",
+        "revision": "2dc611ae696de732e29fd5629c8363e88ffc54c2",
+        "sha256": "e431c9f2db9b4d9872115a9f43d590695a54903aa2dadca361738c46451619e6",
+        "bytes": 165
+      },
+      {
+        "kind": "repository",
+        "id": "ex1",
+        "path": "spec/fee-calculator.md",
+        "revision": "2dc611ae696de732e29fd5629c8363e88ffc54c2",
+        "sha256": "fb096e056d216087c103245a4930c515e7aca5d824b36745819c4597876735a0",
+        "bytes": 113
+      },
+      {
+        "kind": "repository",
+        "id": "n2",
+        "path": "spec/fee-calculator.md",
+        "revision": "2dc611ae696de732e29fd5629c8363e88ffc54c2",
+        "sha256": "43377dd38dde9417ce02166d9c3d480d928123553bc762f1cbcbaf3ed9802cf8",
+        "bytes": 226
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "rounding-split",
+        "inline": true,
+        "sha256": "078bbaea8bddfcde9827eada207d530dea0c1610a4f3605be059530221538094",
+        "bytes": 1505
+      }
+    ]
+  }
+}

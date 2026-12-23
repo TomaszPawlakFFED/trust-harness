@@ -33,6 +33,19 @@ export function calculateFee(amount: unknown, paymentMethod: unknown): FeeSucces
 - Wynik nie ma innych pól. Pole, które nie występuje, jest pominięte, a nie ustawione na `undefined`.
 - Treść `error` jest dokładnie taka jak komunikat w specyfikacji.
 
-## Zakres dnia 2
 
-Tylko funkcja. Endpoint `POST /fees/calculate`, R16, R17 i kod `MALFORMED_REQUEST` powstaną później.
+## Endpoint
+
+- Plik: `src/server.ts`
+- Eksport nazwany: `createFeeServer`
+
+```ts
+import type { Server } from 'node:http';
+
+export function createFeeServer(): Server;
+```
+
+- Funkcja tworzy serwer z modułu `node:http`, ale go nie uruchamia. `listen` wywołuje ten, kto jej używa.
+- Import pliku niczego nie uruchamia.
+- `POST /fees/calculate` działa według R14, R16 i R17. Każda odpowiedź ma `Content-Type: application/json`.
+- Inne ścieżki i metody HTTP są poza kontraktem.

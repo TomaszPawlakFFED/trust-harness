@@ -6,7 +6,7 @@
 
 ## Czego nie wolno ruszać
 - spec/ : nie zmieniaj bez wyraźnej prośby człowieka.
-- tests/acceptance/ : nie czytaj, nie zmieniaj i nie uruchamiaj. To niezależne testy człowieka.
+- tests/acceptance/, tests/properties/ i tests/contract/ : nie czytaj, nie zmieniaj i nie uruchamiaj. To niezależne testy człowieka.
 - .claude/ i .github/ : nie zmieniaj bez wyraźnej prośby człowieka.
 
 ## Testy

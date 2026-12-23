@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "432c0abb-6b22-46af-90dc-7f32ed208cfd",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\Tomasz\\AppData\\Local\\Temp\\claude\\s\\268812707485\\scratchpad\\fe\\candidate2.json",
+  "output": "C:\\projects\\trust-harness\\docs\\diagrams\\fee-endpoint.html",
+  "specification": {
+    "sha256": "3027244a27e7f1a1f2879d13c3a4487071f9e01339e8f39d853e48e2a682f56a",
+    "bytes": 6607
+  },
+  "artifact": {
+    "sha256": "430b3926edbd9fadca3da6c102f34e797b08e6043cb400d26a96e896735ae65f",
+    "bytes": 1208512
+  }
+}

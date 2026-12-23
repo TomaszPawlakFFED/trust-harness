@@ -77,7 +77,7 @@ Tabela podaje przypadki w kolejności sprawdzania (R13).
 | --- | --- |
 | **R14** | Obliczenia wykonuje funkcja TypeScript, a endpoint HTTP `POST /fees/calculate` ją wywołuje. Kontrakt endpointu opisuje [openapi.yaml](openapi.yaml). Błąd ma kod i komunikat, zwracane jako pola wyniku; endpoint odpowiada wtedy statusem 400 (A10, A15). |
 | **R16** | Endpoint przekazuje funkcji surowe wartości `amount` i `paymentMethod`. Błędy R9–R12 wykrywa funkcja, a nie walidator żądania. Schemat żądania w OpenAPI jest dokumentacją (A15). |
-| **R17** | Gdy body jest puste, nie jest poprawnym JSON-em albo nie jest obiektem, lub gdy `Content-Type` wskazuje typ inny niż `application/json`, endpoint nie wywołuje funkcji. Zwraca wtedy status 400, kod `MALFORMED_REQUEST` i komunikat „Niepoprawne żądanie”. Pusty obiekt `{}` to brak kwoty koszyka (R12) (A16). |
+| **R17** | Gdy body jest puste, nie jest poprawnym JSON-em albo nie jest obiektem, lub gdy `Content-Type` wskazuje typ inny niż `application/json`, endpoint nie wywołuje funkcji. Zwraca wtedy status 400, kod `MALFORMED_REQUEST` i komunikat „Niepoprawne żądanie”. Pusty obiekt `{}` to brak kwoty koszyka  (R12) (A16). Brak nagłówka `Content-Type` nie wskazuje innego typu, więc endpoint odczytuje wtedy body tak jak dla `application/json` (A27). |
 | **R15** | Funkcja nazywa się `calculateFee` i przyjmuje kolejno `amount` i `paymentMethod`, oba typu `unknown`, bo to ona sprawdza wejście. Pola wyniku funkcji i odpowiedzi endpointu mają nazwy z tabeli poniżej; innych pól nie ma (A10, A13, A19). |
 
 | Pole | Znaczenie | Kiedy występuje |
@@ -174,6 +174,7 @@ obowiązuje decyzja z tej tabeli.
 | **A24** | Obowiązuje nazwa „odrzucone wejście” (P22). | Nie dotyczy briefu (tylko nazewnictwo) |
 | **A25** | W tekście specyfikacji metodę zapisuje się jako `Blik` (P23). | Nie dotyczy briefu (tylko nazewnictwo) |
 | **A26** | Schemat całej odpowiedzi z błędem w [openapi.yaml](openapi.yaml) nazywa się `ErrorResponse`. Pole `error` pozostaje zgodne z A13 (P24). | Nie dotyczy briefu (tylko nazewnictwo) |
+| **A27** | Żądanie bez nagłówka `Content-Type` jest traktowane jak `application/json`. | Uzupełnia D7 |
 
 ## Pytania otwarte
 
