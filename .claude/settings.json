@@ -3,9 +3,17 @@
     "deny": [
       "Read(/tests/acceptance/**)",
       "Edit(/tests/acceptance/**)",
+      "Read(/tests/properties/**)",
+      "Edit(/tests/properties/**)",
+      "Read(/tests/contract/**)",
+      "Edit(/tests/contract/**)",
       "Edit(/spec/**)",
       "Bash(npm run test:acceptance*)",
-      "PowerShell(npm run test:acceptance*)"
+      "Bash(npm run test:properties*)",
+      "Bash(npm run test:contract*)",
+      "PowerShell(npm run test:acceptance*)",
+      "PowerShell(npm run test:properties*)",
+      "PowerShell(npm run test:contract*)"
     ]
   }
 }
