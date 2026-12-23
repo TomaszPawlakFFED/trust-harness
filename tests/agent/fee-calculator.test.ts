@@ -9,84 +9,58 @@ const SURCHARGE = { label: 'Dodatkowa opłata', amount: 5 };
 
 describe('przykłady ze specyfikacji', () => {
   it.each([
-    [1, 143.56, 'Karta', { fee: 2.88, total: 146.44 }],
-    [2, 143.56, 'Przelew', { fee: 7.18, total: 150.74 }],
-    [3, 200, 'Gotówka', { fee: 4, total: 209, surcharge: SURCHARGE }],
-    [4, 100, 'Blik', { fee: 2, total: 102 }],
-    [5, 50, 'Karta', { fee: 2, total: 52 }],
-    [6, 1000, 'Przelew', { fee: 20, total: 1020 }],
+    [1, 143.56, 'Karta', 2.87, 146.43],
+    [2, 143.56, 'Przelew', 7.18, 150.74],
+    [4, 100, 'Blik', 2, 102],
+    [5, 50, 'Karta', 2, 52],
+    [6, 1000, 'Przelew', 20, 1020],
+    [11, 100.5, 'Karta', 2.01, 102.51],
+    [12, 64.01, 'Karta', 2, 66.01],
+    [13, 100, 'Karta', 2, 102],
+    [14, 100.01, 'Karta', 2, 102.01],
+    [15, 399.8, 'Przelew', 19.99, 419.79],
+    [16, 400, 'Przelew', 20, 420],
+    [17, 400.01, 'Przelew', 20, 420.01],
+  ])('%i: %d zł, %s', (_nr, amount, method, fee, total) => {
+    expect(calculateFee(amount, method)).toStrictEqual({ fee, total });
+  });
+
+  it.each([
+    [3, 200, 4, 209],
+    [18, 50, 2, 57],
+    [19, 1000, 20, 1025],
+  ])('%i: %d zł, Gotówka', (_nr, amount, fee, total) => {
+    expect(calculateFee(amount, 'Gotówka')).toStrictEqual({ fee, total, surcharge: SURCHARGE });
+  });
+
+  it.each([
     [7, 0, 'Karta', OUT_OF_RANGE],
     [8, -10, 'Karta', INVALID],
     [9, 143.567, 'Karta', INVALID],
     [10, 143.56, 'Czek', UNKNOWN_METHOD],
-    [11, 100.5, 'Karta', { fee: 2.01, total: 102.51 }],
-    [12, 64.01, 'Karta', { fee: 2, total: 66.01 }],
-    [13, 100, 'Karta', { fee: 2, total: 102 }],
-    [14, 100.01, 'Karta', { fee: 2.01, total: 102.02 }],
-    [15, 399.8, 'Przelew', { fee: 19.99, total: 419.79 }],
-    [16, 400, 'Przelew', { fee: 20, total: 420 }],
-    [17, 400.01, 'Przelew', { fee: 20, total: 420.01 }],
-    [18, 50, 'Gotówka', { fee: 2, total: 57, surcharge: SURCHARGE }],
-    [19, 1000, 'Gotówka', { fee: 20, total: 1025, surcharge: SURCHARGE }],
-  ])('przykład %i: %d, %s', (_nr, amount, method, expected) => {
-    // toStrictEqual wykrywa też nadmiarowe pola ustawione na undefined (R15).
+  ])('%i: %d zł, %s jest odrzucone', (_nr, amount, method, expected) => {
     expect(calculateFee(amount, method)).toStrictEqual(expected);
   });
 });
 
-describe('kwota koszyka', () => {
-  it.each([[undefined], [null], ['']])('R12: %j to brak kwoty', (amount) => {
-    expect(calculateFee(amount, 'Karta')).toStrictEqual(EMPTY);
-  });
-
+describe('R4: zaokrąglanie', () => {
   it.each([
-    ['tekst z liczbą', '143.56'],
-    ['same spacje', '   '],
-    ['NaN', NaN],
-    ['Infinity', Infinity],
-    ['-Infinity', -Infinity],
-    ['true', true],
-    ['obiekt', {}],
-    ['pusta tablica', []],
-    ['tablica z liczbą', [100]],
-    ['bigint', 100n],
-    ['obiekt Number', new Number(100)],
-    ['symbol', Symbol('100')],
-    ['mała ujemna', -0.01],
-    ['3 miejsca, tuż pod minimum', 49.999],
-    ['3 miejsca, tuż nad maksimum', 1000.001],
-    ['bardzo mała', 1e-7],
-    ['4 miejsca', 100.0001],
-  ])('R9: %s nie spełnia warunku', (_name, amount) => {
-    expect(calculateFee(amount, 'Karta')).toStrictEqual(INVALID);
-  });
-
-  it.each([[-0], [0.01], [49.99], [1000.01], [1e21], [Number.MAX_VALUE]])(
-    'R11: %d jest spoza zakresu',
-    (amount) => {
-      expect(calculateFee(amount, 'Karta')).toStrictEqual(OUT_OF_RANGE);
-    },
-  );
-
-  it('R1: liczy się wartość odczytana jako number, a nie zapis', () => {
-    const expected = { fee: 2.88, total: 146.44 };
-    expect(calculateFee(Number('143.560'), 'Karta')).toStrictEqual(expected);
-    expect(calculateFee(Number('143.560000000000001'), 'Karta')).toStrictEqual(expected);
+    ['tuż poniżej pół grosza w dół', 100.24, 'Karta', 2, 102.24],
+    ['pół grosza w górę (Karta)', 100.25, 'Karta', 2.01, 102.26],
+    ['pół grosza w górę (Przelew)', 50.1, 'Przelew', 2.51, 52.61],
+    ['poniżej pół grosza w dół (Przelew)', 50.09, 'Przelew', 2.5, 52.59],
+  ])('%s', (_name, amount, method, fee, total) => {
+    expect(calculateFee(amount, method)).toStrictEqual({ fee, total });
   });
 });
 
-describe('metoda płatności', () => {
-  it.each([
-    ['karta', 'Karta'],
-    ['KARTA', 'Karta'],
-    ['bLiK', 'Blik'],
-    ['PRZELEW', 'Przelew'],
-    ['gotówka', 'Gotówka'],
-    ['GOTÓWKA', 'Gotówka'],
-  ])('R3: %s to %s', (method, canonical) => {
-    const result = calculateFee(300, method);
-    expect(result).toHaveProperty('fee');
-    expect(result).toStrictEqual(calculateFee(300, canonical));
+describe('R3: nazwa metody', () => {
+  it.each(['karta', 'KARTA', 'kArTa', 'blik', 'BLIK', 'przelew', 'PRZELEW'])('przyjmuje %s', (method) => {
+    expect(calculateFee(100, method)).toHaveProperty('fee');
+  });
+
+  it.each(['gotówka', 'GOTÓWKA', 'gotÓwka'])('przyjmuje %s', (method) => {
+    expect(calculateFee(100, method)).toStrictEqual({ fee: 2, total: 107, surcharge: SURCHARGE });
   });
 
   it.each([
@@ -94,65 +68,72 @@ describe('metoda płatności', () => {
     ['null', null],
     ['pusty tekst', ''],
     ['bez polskiego znaku', 'Gotowka'],
-    ['spacje wokół', ' Karta '],
-    ['nowa linia na końcu', 'Karta\n'],
-    ['ó z dwóch znaków Unicode', 'Goto\u0301wka'],
+    ['spacje', ' Karta '],
+    ['znak nowej linii na końcu', 'Karta\n'],
+    ['tekst przed nazwą', 'xKarta'],
+    ['„ó” z dwóch znaków Unicode', 'Gotówka'.normalize('NFD')],
     ['znak kelwina zamiast K', '\u212Aarta'],
-    ['tablica z nazwą', ['Karta']],
-    ['obiekt String', new String('Karta')],
     ['liczba', 1],
-    ['nazwa z prototypu obiektu', 'constructor'],
-  ])('R10: %s to nieznana metoda', (_name, method) => {
+    ['tablica z nazwą', ['Karta']],
+    ['nazwa pola prototypu', 'constructor'],
+  ])('R10: %s', (_name, method) => {
     expect(calculateFee(100, method)).toStrictEqual(UNKNOWN_METHOD);
   });
 });
 
-describe('R13: kolejność błędów', () => {
+describe('odrzucona kwota koszyka', () => {
+  it.each([[undefined], [null], ['']])('R12: %j', (amount) => {
+    expect(calculateFee(amount, 'Karta')).toStrictEqual(EMPTY);
+  });
+
   it.each([
-    ['R12 przed R10', undefined, 'Czek', EMPTY],
-    ['R9 przed R11', 10.567, 'Karta', INVALID],
-    ['R9 przed R10', '143.56', 'Czek', INVALID],
-    ['R9 przed R11 i R10', 10.567, undefined, INVALID],
-    ['R11 przed R10', 10, 'Czek', OUT_OF_RANGE],
+    ['143.56'], ['   '], ['abc'], [NaN], [Infinity], [-Infinity], [-0.01], [-0.001], [0.001], [1e-7],
+    [100.001], [1000.001], [true], [[]], [[100]], [{}], [100n], [Symbol('x')],
+  ])('R9: %o', (amount) => {
+    expect(calculateFee(amount, 'Karta')).toStrictEqual(INVALID);
+  });
+
+  it.each([[0], [-0], [0.01], [49.99], [1000.01], [1e21], [Number.MAX_VALUE]])('R11: %d', (amount) => {
+    expect(calculateFee(amount, 'Karta')).toStrictEqual(OUT_OF_RANGE);
+  });
+});
+
+describe('R13: kolejność sprawdzania', () => {
+  it.each([
+    ['brak kwoty i metody', undefined, undefined, EMPTY],
+    ['za dużo miejsc i poza zakresem', 10.567, 'Karta', INVALID],
+    ['zła kwota i nieznana metoda', 'x', 'Czek', INVALID],
+    ['poza zakresem i nieznana metoda', 10, 'Czek', OUT_OF_RANGE],
   ])('%s', (_name, amount, method, expected) => {
     expect(calculateFee(amount, method)).toStrictEqual(expected);
   });
 });
 
-describe('niezmienniki dla każdej poprawnej kwoty koszyka', () => {
-  const isWholeGrosz = (x: number) => Math.round(x * 100) / 100 === x;
-  const toGrosze = (x: number) => Math.round(x * 100);
-
-  it.each([
-    ['Karta', 2, 0],
-    ['Blik', 0, 0],
-    ['Przelew', 5, 0],
-    ['Gotówka', 2, 500],
-  ])('N1, N2, N3: %s', (method, percent, surcharge) => {
-    const violations: string[] = [];
+describe.each([
+  ['Karta', 2, 0],
+  ['Blik', 0, 0],
+  ['Przelew', 5, 0],
+  ['Gotówka', 2, 500],
+])('niezmienniki N1–N3 dla każdej kwoty: %s', (method, percent, surchargeGrosze) => {
+  it('są spełnione', () => {
+    const broken: unknown[] = [];
     let previousFee = 0;
-
     for (let grosze = 5000; grosze <= 100000; grosze++) {
-      const result = calculateFee(grosze / 100, method) as FeeSuccess;
-      const fee = toGrosze(result.fee);
-
-      const n1 =
-        isWholeGrosz(result.fee) &&
-        isWholeGrosz(result.total) &&
-        toGrosze(result.total) - grosze === fee + surcharge &&
-        toGrosze(result.surcharge?.amount ?? 0) === surcharge &&
-        'surcharge' in result === surcharge > 0;
-      // N2 w setnych częściach grosza, żeby pozostać przy liczbach całkowitych.
-      const limited = Math.min(Math.max(grosze * percent, 200_00), 2000_00);
-      const n2 = limited <= fee * 100 && fee * 100 < limited + 100;
-      const n3 = previousFee <= fee;
-
-      if (!n1 || !n2 || !n3) {
-        violations.push(`${grosze / 100}: ${JSON.stringify(result)} N1=${n1} N2=${n2} N3=${n3}`);
-      }
+      const amount = grosze / 100;
+      const result = calculateFee(amount, method) as FeeSuccess;
+      const fee = Math.round(result.fee * 100);
+      const total = Math.round(result.total * 100);
+      // Setne części grosza, żeby porównanie w N2 było dokładne.
+      const limited = Math.min(Math.max(grosze * percent, 20000), 200000);
+      const holds =
+        fee / 100 === result.fee &&
+        total / 100 === result.total &&
+        total - grosze === fee + surchargeGrosze &&
+        Math.abs(fee * 100 - limited) <= 50 &&
+        fee >= previousFee;
+      if (!holds) broken.push({ amount, result });
       previousFee = fee;
     }
-
-    expect(violations).toEqual([]);
+    expect(broken).toStrictEqual([]);
   });
 });

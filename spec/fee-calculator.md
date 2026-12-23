@@ -37,7 +37,7 @@ Projekt ćwiczebny: zgodność opłat z przepisami nie była sprawdzana.
 | **R1** | Kwoty są w PLN, wyrażone w złotych. Kwota jest liczbą z kropką dziesiętną i ma najwyżej 2 miejsca po przecinku, np. `143.56`. Liczy się wartość, nie zapis: `143.5` to 143,50 zł, a `143.560` to 143,56 zł (D3, D4, A3, A7). |
 | **R2** | Kwota koszyka wynosi od 50,00 zł do 1000,00 zł włącznie (D5). |
 | **R3** | Opłata naliczona zależy od metody: `Karta` 2% kwoty koszyka, `Blik` 0%, `Przelew` 5%, `Gotówka` 2% (oraz osobno dodatkowa opłata z R8). Opłata za `Blik` po zastosowaniu R5 zawsze wynosi 2,00 zł. Wielkość liter w nazwie metody nie ma znaczenia, np. `karta` i `KARTA` to `Karta`; poza tym nazwa musi się zgadzać dokładnie (D1, A1, A3, A12, A18, A21). |
-| **R4** | Opłatę naliczoną zaokrągla się w górę do pełnego grosza, np. 2,8712 zł → 2,88 zł. Kwota będąca już pełnym groszem się nie zmienia (D2). |
+| **R4** | Opłatę naliczoną zaokrągla się do najbliższego grosza, a równe pół grosza w górę, np. 2,8712 zł → 2,87 zł. Kwota będąca już pełnym groszem się nie zmienia (D2). |
 | **R5** | Opłata minimalna wynosi 2,00 zł: niższą zaokrągloną opłatę naliczoną podnosi się do 2,00 zł. Dotyczy to każdej metody, także `Blik` (D6, A1). |
 | **R6** | Opłata maksymalna wynosi 20,00 zł: wyższą zaokrągloną opłatę naliczoną obniża się do 20,00 zł (A8). |
 
@@ -94,8 +94,8 @@ Tabela pokazuje kwoty w zapisie polskim. Funkcja przyjmuje i zwraca liczby z kro
 
 | Nr | Kwota koszyka | Metoda | Oczekiwana opłata | Oczekiwana suma | Reguły | Rodzaj i wyjaśnienie |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 143,56 zł | `Karta` | 2,88 zł | 146,44 zł | R3, R4, R7 | Typowy: 2% = 2,8712 zł, w górę do 2,88 zł |
-| 2 | 143,56 zł | `Przelew` | 7,18 zł | 150,74 zł | R3, R4, R7 | Typowy: 5% = 7,178 zł, w górę do 7,18 zł |
+| 1 | 143,56 zł | `Karta` | 2,87 zł | 146,43 zł | R3, R4, R7 | Typowy: 2% = 2,8712 zł, zaokrąglone do 2,87 zł |
+| 2 | 143,56 zł | `Przelew` | 7,18 zł | 150,74 zł | R3, R4, R7 | Typowy: 5% = 7,178 zł, zaokrąglone do 7,18 zł |
 | 3 | 200,00 zł | `Gotówka` | 4,00 zł | 209,00 zł | R3, R7, R8 | Typowy: 2% = 4,00 zł oraz osobno „Dodatkowa opłata” 5,00 zł |
 | 4 | 100,00 zł | `Blik` | 2,00 zł | 102,00 zł | R3, R5, R7 | Typowy: 0% = 0,00 zł, podniesione do minimum |
 | 5 | 50,00 zł | `Karta` | 2,00 zł | 52,00 zł | R2, R3, R5, R7 | Brzegowy: najmniejsza kwota koszyka; 2% = 1,00 zł, podniesione do minimum |
@@ -107,10 +107,10 @@ Tabela pokazuje kwoty w zapisie polskim. Funkcja przyjmuje i zwraca liczby z kro
 | 11 | 100,50 zł | `Karta` | 2,01 zł | 102,51 zł | R3, R4, R7 | Dokładność: 2% = 2,01 zł, już pełny grosz |
 | 12 | 64,01 zł | `Karta` | 2,00 zł | 66,01 zł | R1, R3, R5, R7 | Dokładność: poprawna kwota koszyka, choć `64.01 * 100` nie daje w programie liczby całkowitej |
 | 13 | 100,00 zł | `Karta` | 2,00 zł | 102,00 zł | R3, R5, R7 | Brzegowy: 2% równe minimum |
-| 14 | 100,01 zł | `Karta` | 2,01 zł | 102,02 zł | R3, R4, R5, R7 | Brzegowy: 2% = 2,0002 zł, w górę do 2,01 zł, powyżej minimum |
+| 14 | 100,01 zł | `Karta` | 2,00 zł | 102,01 zł | R3, R4, R5, R7 | Brzegowy: 2% = 2,0002 zł, zaokrąglone do 2,00 zł, równe minimum |
 | 15 | 399,80 zł | `Przelew` | 19,99 zł | 419,79 zł | R3, R6, R7 | Brzegowy: 5% poniżej maksimum |
 | 16 | 400,00 zł | `Przelew` | 20,00 zł | 420,00 zł | R3, R6, R7 | Brzegowy: 5% równe maksimum |
-| 17 | 400,01 zł | `Przelew` | 20,00 zł | 420,01 zł | R3, R4, R6, R7 | Brzegowy: 5% = 20,0005 zł, w górę do 20,01 zł, obniżone do maksimum |
+| 17 | 400,01 zł | `Przelew` | 20,00 zł | 420,01 zł | R3, R4, R6, R7 | Brzegowy: 5% = 20,0005 zł, zaokrąglone do 20,00 zł, równe maksimum |
 | 18 | 50,00 zł | `Gotówka` | 2,00 zł | 57,00 zł | R3, R5, R7, R8 | Brzegowy: 2% = 1,00 zł, podniesione do minimum; osobno 5,00 zł |
 | 19 | 1000,00 zł | `Gotówka` | 20,00 zł | 1025,00 zł | R3, R6, R7, R8 | Brzegowy: 2% równe maksimum; osobno 5,00 zł, której limit nie obejmuje |
 
@@ -127,7 +127,7 @@ Każdy niezmiennik obowiązuje dla każdego poprawnego wejścia. W testach nale�
 dokładnie, bez tolerancji. Przeliczenie na grosze nie może ukryć ułamków grosza: opłata 7,178 zł
 to błąd, a nie 718 groszy.
 
-Dosłowne `total - amount === fee` odrzuca poprawne wyniki, bo `146.44 - 143.56` daje `2.8799999999999955`.
+Dosłowne `total - amount === fee` odrzuca poprawne wyniki, bo `146.43 - 143.56` daje `2.8700000000000045`.
 Dlatego test ma dwa kroki (A14):
 
 1. Sprawdzić, że każda kwota *x* jest pełnym groszem: `Math.round(x * 100) / 100 === x`.
@@ -136,7 +136,7 @@ Dlatego test ma dwa kroki (A14):
 * **N1. Zgodność sumy.** Suma − kwota koszyka = opłata, a dla metody `Gotówka` opłata + dodatkowa opłata.
   Opłata i suma są pełnymi groszami. (R4, R7, R8)
 * **N2. Granice opłaty.** Niech *g* oznacza opłatę naliczoną ograniczoną do przedziału od 2,00 zł do 20,00 zł:
-  *g* = min(max(opłata naliczona; 2,00 zł); 20,00 zł). Wtedy *g* ≤ opłata < *g* + 0,01 zł. (R3–R6)
+  *g* = min(max(opłata naliczona; 2,00 zł); 20,00 zł). Wtedy opłata różni się od *g* najwyżej o 0,005 zł. (R3–R6)
 * **N3. Monotoniczność.** Dla dwóch poprawnych kwot koszyka *x* ≤ *y* i tej samej metody płatności
   opłata(*x*) ≤ opłata(*y*). (R3–R6)
 

@@ -8,7 +8,7 @@ const MALFORMED = { code: 'MALFORMED_REQUEST', error: 'Niepoprawne żądanie' };
 const EMPTY = { code: 'EMPTY_AMOUNT', error: 'Pusta kwota' };
 const INVALID = { code: 'INVALID_AMOUNT', error: 'Liczba nie spełnia warunku' };
 const VALID_BODY = '{"amount":143.56,"paymentMethod":"Karta"}';
-const VALID_RESULT = { fee: 2.88, total: 146.44 };
+const VALID_RESULT = { fee: 2.87, total: 146.43 };
 
 let server: Server;
 let port: number;

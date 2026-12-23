@@ -97,7 +97,7 @@ components:
           type: number
           minimum: 2
           maximum: 20
-          description: Opłata po zaokrągleniu w górę do pełnego grosza i zastosowaniu limitów (R4–R6), bez dodatkowej opłaty z `surcharge`.
+          description: Opłata po zaokrągleniu do najbliższego grosza i zastosowaniu limitów (R4–R6), bez dodatkowej opłaty z `surcharge`.
         total:
           type: number
           minimum: 52
@@ -235,8 +235,8 @@ components:
       summary: 'Przykład 1: 143,56 zł, Karta'
       value: { amount: 143.56, paymentMethod: Karta }
     Przyklad1KartaResponse:
-      summary: 'Przykład 1: 2% = 2,8712 zł, w górę do 2,88 zł'
-      value: { fee: 2.88, total: 146.44 }
+      summary: 'Przykład 1: 2% = 2,8712 zł, zaokrąglone do 2,87 zł'
+      value: { fee: 2.87, total: 146.43 }
     Przyklad3GotowkaRequest:
       summary: 'Przykład 3: 200,00 zł, Gotówka'
       value: { amount: 200.00, paymentMethod: Gotówka }
