@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cedd42a9-65fb-44b8-bcda-995db25aadd4",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\Tomasz\\AppData\\Local\\Temp\\claude\\s\\936802029086\\scratchpad\\fee\\final.json",
+  "output": "C:\\projects\\trust-harness\\docs\\diagrams\\fee-scenarios.html",
+  "specification": {
+    "sha256": "1b915025a7f226db06e35be364e9427d7f384f78e762b48bff1790aff0e3d52b",
+    "bytes": 9844
+  },
+  "artifact": {
+    "sha256": "f31961780cd61446b0dd3cdb95b106bfda291ebd0372624954ee993627641161",
+    "bytes": 1238114
+  }
+}

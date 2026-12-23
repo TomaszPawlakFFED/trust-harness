@@ -1,6 +1,14 @@
 # Trust Harness: zasady dla agenta
 
-- Źródło prawdy: spec/fee-calculator.md i spec/openapi.yaml. Nie zmieniaj ich bez wyraźnej prośby człowieka.
-- Jeśli specyfikacja jest niejasna, zatrzymaj się i zadaj pytanie zamiast zgadywać.
-- Właściwy poziom testu: testy E2E tylko dla integracji, cała logika opłat testowana niżej (jednostkowo).
-- Komendy: `npm test` uruchamia testy.
+## Źródło prawdy
+- spec/fee-calculator.md, spec/openapi.yaml i spec/interface.md.
+- Jeśli specyfikacja jest niejasna albo sprzeczna, zatrzymaj się i zadaj pytanie. Nie zgaduj.
+
+## Czego nie wolno ruszać
+- spec/ : nie zmieniaj bez wyraźnej prośby człowieka.
+- tests/acceptance/ : nie czytaj, nie zmieniaj i nie uruchamiaj. To niezależne testy człowieka.
+- .claude/ i .github/ : nie zmieniaj bez wyraźnej prośby człowieka.
+
+## Testy
+- Twoje testy trafiają do tests/agent/. Uruchamiasz je przez `npm test`.
+- Logikę opłat testuj jednostkowo. Testy E2E tylko dla integracji.

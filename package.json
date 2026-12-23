@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run --exclude tests/acceptance/**",
+    "typecheck": "tsc --noEmit",
+    "test:acceptance": "vitest run tests/acceptance"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/tests/acceptance/**)",
+      "Edit(/tests/acceptance/**)",
+      "Edit(/spec/**)",
+      "Bash(npm run test:acceptance*)",
+      "PowerShell(npm run test:acceptance*)"
+    ]
+  }
+}
