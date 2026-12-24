@@ -9,3 +9,4 @@ Każdy wpis: co agent zrobił źle albo dopowiedział od siebie, skąd o tym wie
 | 2026-12-22 | 1 | … (co EGM dopisał w specyfikacji bez pokrycia w briefie) | review EGM / moje czytanie | … | … |
 | 2026-12-22 | 1 | … (najważniejsze sprzeczności lub synonimy z IREB) | szablony IREB | … | … | 
 | 2026-12-23 | 3 | Agent zauważył, że w `spec/interface.md` nie ma sekcji „Endpoint”, i zapytał o nazwę eksportu, zamiast ją wymyślić. | Jego pytanie w sesji, przed napisaniem kodu | Na plus: nazwa w kodzie zgadza się z testami kontraktu | Przed startem agenta sprawdzam przez `Select-String`, czy zmiany w `spec/` są zapisane na dysku |
+| 2026-12-23 | 4 | Agent zbudował kalkulator z celowo zepsutej specyfikacji i nie zakwestionował zaokrąglania. | Moje testy akceptacyjne, właściwości i kontrakt były czerwone, a testy agenta i CI zielone | Błąd o grosz przeszedłby do wydania | Testy powstałe z zatwierdzonej specyfikacji stają się bramką w CI (dzień 5) |
