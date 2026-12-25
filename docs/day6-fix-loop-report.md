@@ -18,5 +18,5 @@ Nie zmierzone. Porównanie wymagało 6 uruchomień agenta, a plan Pro ma limit. 
 Zmiana w `src/fee-calculator.ts` albo `src/server.ts` wymaga etykiety `bramki-zatwierdzone` od człowieka, nawet gdy testy są zielone.
 
 ## Wnioski
-- …
-- …
+- Agent naprawił przyczynę błędu, a nie pojedynczą kwotę. Potwierdziło to porównanie kodu, nie sam zielony wynik.
+- Czerwony test nie zawsze oznacza błąd w kodzie. Przy sprzeczności ze specyfikacją agent ma zapytać, a decyduje człowiek.
