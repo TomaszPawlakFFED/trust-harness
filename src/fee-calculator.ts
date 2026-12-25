@@ -9,61 +9,57 @@ export type FeeError = {
   error: string;
 };
 
-// Kwoty w całkowitych groszach (A14).
-const MIN_AMOUNT = 50_00;
-const MAX_AMOUNT = 1000_00;
-const MIN_FEE = 2_00;
-const MAX_FEE = 20_00;
-const CASH_SURCHARGE = 5_00;
+type Method = { name: RegExp; percent: number; surchargeGrosze?: number };
 
-// Wyrażenia z flagą `i` zamiast toLowerCase(), które zamienia np. znak kelwina (U+212A) na zwykłe „k”.
-const METHODS = [
-  { name: /^Karta$/i, percent: 2, surcharge: 0 },
-  { name: /^Blik$/i, percent: 0, surcharge: 0 },
-  { name: /^Przelew$/i, percent: 5, surcharge: 0 },
-  { name: /^Gotówka$/i, percent: 2, surcharge: CASH_SURCHARGE },
+// Flaga `i` bez `u` nie utożsamia liter spoza ASCII z literami ASCII (np. znaku kelwina U+212A z „k”),
+// w odróżnieniu od toLowerCase().
+const METHODS: readonly Method[] = [
+  { name: /^karta$/i, percent: 2 },
+  { name: /^blik$/i, percent: 0 },
+  { name: /^przelew$/i, percent: 5 },
+  { name: /^got\u00f3wka$/i, percent: 2, surchargeGrosze: 500 },
 ];
 
+const MIN_AMOUNT = 50;
+const MAX_AMOUNT = 1000;
+const MIN_FEE_GROSZE = 200;
+const MAX_FEE_GROSZE = 2000;
+
 export function calculateFee(amount: unknown, paymentMethod: unknown): FeeSuccess | FeeError {
-  // Kolejność sprawdzania według R13: R12, R9, R11, R10.
+  // Kolejność sprawdzania określa R13.
   if (amount === undefined || amount === null || amount === '') {
     return { code: 'EMPTY_AMOUNT', error: 'Pusta kwota' };
   }
-  if (
-    typeof amount !== 'number' ||
-    !Number.isFinite(amount) ||
-    amount < 0 ||
-    !hasAtMostTwoDecimals(amount)
-  ) {
+  if (typeof amount !== 'number' || amount < 0 || !hasAtMostTwoDecimals(amount)) {
     return { code: 'INVALID_AMOUNT', error: 'Liczba nie spełnia warunku' };
   }
-
-  const amountInGrosze = Math.round(amount * 100);
-  if (amountInGrosze < MIN_AMOUNT || amountInGrosze > MAX_AMOUNT) {
+  if (amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
     return { code: 'AMOUNT_OUT_OF_RANGE', error: 'Kwota spoza zakresu' };
   }
-
   const method =
-    typeof paymentMethod === 'string'
-      ? METHODS.find(({ name }) => name.test(paymentMethod))
-      : undefined;
-  if (method === undefined) {
+    typeof paymentMethod === 'string' ? METHODS.find(({ name }) => name.test(paymentMethod)) : undefined;
+  if (!method) {
     return { code: 'UNKNOWN_PAYMENT_METHOD', error: 'Nieznana metoda płatności' };
   }
 
-  const roundedFee = Math.ceil((amountInGrosze * method.percent) / 100);
-  const fee = Math.min(Math.max(roundedFee, MIN_FEE), MAX_FEE);
-  const result: FeeSuccess = {
-    fee: fee / 100,
-    total: (amountInGrosze + fee + method.surcharge) / 100,
-  };
-  if (method.surcharge > 0) {
-    result.surcharge = { label: 'Dodatkowa opłata', amount: method.surcharge / 100 };
+  // A14: od tego miejsca liczymy na całkowitych groszach.
+  const amountGrosze = Math.round(amount * 100);
+  const roundedGrosze = Math.floor((amountGrosze * method.percent + 50) / 100);
+  const feeGrosze = Math.min(Math.max(roundedGrosze, MIN_FEE_GROSZE), MAX_FEE_GROSZE);
+  const fee = feeGrosze / 100;
+
+  if (method.surchargeGrosze === undefined) {
+    return { fee, total: (amountGrosze + feeGrosze) / 100 };
   }
-  return result;
+  return {
+    fee,
+    total: (amountGrosze + feeGrosze + method.surchargeGrosze) / 100,
+    surcharge: { label: 'Dodatkowa opłata', amount: method.surchargeGrosze / 100 },
+  };
 }
 
-// Bez mnożenia przez 100, które dla bardzo dużych liczb gubi dokładność albo daje Infinity.
+// Najkrótszy zapis dziesiętny liczby pokazuje jej miejsca po przecinku bez błędu mnożenia przez 100.
+// NaN i wartości nieskończone nie pasują do żadnego z warunków.
 function hasAtMostTwoDecimals(value: number): boolean {
-  return Number(value.toFixed(2)) === value;
+  return Number.isInteger(value) || /^\d+\.\d{1,2}$/.test(String(value));
 }
