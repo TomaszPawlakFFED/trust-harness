@@ -26,7 +26,7 @@ jobs:
             gh api -X DELETE "$LABEL_URL" || true
           fi
           gh api --paginate "$FILES_URL" --jq '.[] | .filename, (.previous_filename // empty)' > changed.txt
-          PROTECTED='^(spec/|tests/(acceptance|properties|contract)/|scripts/gates/|\.github/|\.claude/|CLAUDE\.md$|package(-lock)?\.json$|(vitest|vite|stryker)[^/]*$)'
+          PROTECTED='^(spec/|tests/(acceptance|properties|contract)/|scripts/gates/|\.github/|\.claude/|src/(fee-calculator|server)\.ts$|CLAUDE\.md$|package(-lock)?\.json$|(vitest|vite|stryker)[^/]*$)'          
           if ! grep -E "$PROTECTED" changed.txt; then
             echo "Żaden chroniony plik się nie zmienił."
           elif [ "$APPROVED" = "true" ]; then
