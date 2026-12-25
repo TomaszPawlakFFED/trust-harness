@@ -1,69 +1,69 @@
-# trust-harness
+# Trust Harness
 
-## Scenariusze kalkulatora opłat
+**Pytanie:** agent AI pisze kod i sam pisze do niego testy. Skąd wiadomo, że można mu zaufać?
 
-Droga od kwoty koszyka i metody płatności do wyniku albo błędu. „R” to numer reguły,
-a „nr” to numer przykładu ze [specyfikacji](spec/fee-calculator.md). „Brak przykładu” oznacza,
-że tabela przykładów w specyfikacji nie obejmuje tego przypadku.
+To projekt do nauki QA. Agent (Claude Code) zbudował mały kalkulator opłat za płatność, a ja zbudowałem wokół niego zabezpieczenia i sprawdziłem, co wyłapują. Specyfikację zatwierdza człowiek, a część testów i dokumentów też powstała z pomocą AI.
 
-```mermaid
-flowchart TD
-    input(["Wejście<br/>kwota i metoda"])
+## Najważniejszy wynik
 
-    subgraph validation["Walidacja (kolejność: R13)"]
-        v12{"R12: kwota podana?"}
-        v9{"R9: poprawna liczba?"}
-        v11{"R11: w zakresie?"}
-        v10{"R10: znana metoda?"}
-    end
+W specyfikacji celowo zamieniłem „zaokrąglaj w górę” na „do najbliższego grosza”, a agent napisał kod i testy od nowa. Błąd o jeden grosz zauważyły tylko testy powstałe wcześniej z poprawnej specyfikacji:
 
-    subgraph rates["Stawka"]
-        rate["R3: wybór stawki"]
-        karta["R3: Karta 2%<br/>nr 1, 5, 11–14"]
-        blik["R3: Blik 0%<br/>nr 4"]
-        przelew["R3: Przelew 5%<br/>nr 2, 6, 15–17"]
-        gotowka["R3: Gotówka 2%<br/>nr 3, 18, 19"]
-    end
+| Zabezpieczenie | Wynik | Zauważyło błąd? |
+| --- | --- | --- |
+| Testy agenta | 104 z 104 zielone | nie |
+| Testy mutacyjne na testach agenta | 93,14% | nie |
+| Testy akceptacyjne | 5 czerwonych z 49 | tak |
+| Testy właściwości | 1 czerwony z 4 | tak |
+| Testy kontraktu | 3 czerwone z 17 | tak |
 
-    subgraph result["Zaokrąglenie, limity, wynik"]
-        round["R4: w górę do grosza<br/>nr 1, 2, 11, 14, 17"]
-        min["R5: min. 2,00 zł<br/>nr 4, 5, 12–14, 18"]
-        max["R6: maks. 20,00 zł<br/>nr 6, 15–17, 19"]
-        res(["R7: opłata i suma<br/>nr 1, 2, 4–6, 11–17"])
-        resg(["R7, R8: opłata, suma i dodatkowa opłata 5,00 zł<br/>nr 3, 18, 19"])
-    end
+**Wniosek:** kod i testy z tego samego złego źródła zgadzają się ze sobą. Szczegóły: [dzień 4](docs/day4-gate2-report.md).
 
-    e17["R17: nieczytelne żądanie (tylko endpoint)<br/>MALFORMED_REQUEST<br/>brak przykładu"]
-    e12["R12: brak kwoty<br/>EMPTY_AMOUNT<br/>brak przykładu"]
-    e9a["R9: nie liczba<br/>INVALID_AMOUNT<br/>brak przykładu"]
-    e9b["R9, R13: ujemna<br/>INVALID_AMOUNT<br/>nr 8"]
-    e9c["R9: więcej niż 2 miejsca<br/>INVALID_AMOUNT<br/>nr 9"]
-    e11a["R11: 0–49,99 zł<br/>AMOUNT_OUT_OF_RANGE<br/>nr 7"]
-    e11b["R11: powyżej 1000 zł<br/>AMOUNT_OUT_OF_RANGE<br/>brak przykładu"]
-    e10a["R10: brak metody<br/>UNKNOWN_PAYMENT_METHOD<br/>brak przykładu"]
-    e10b["R10: metoda spoza R3<br/>UNKNOWN_PAYMENT_METHOD<br/>nr 10"]
+## Cały proces
 
-    input --> v12
-    v12 -->|tak| v9
-    v9 -->|"tak (R1: nr 12)"| v11
-    v11 -->|"tak (R2: nr 5, 6)"| v10
-    v10 -->|tak| rate
+Od pomysłu do scalonego kodu. Pierwszy rząd to kroki, w których decyduje człowiek. Kliknij rysunek, żeby go powiększyć.
 
-    input --> e17
-    v12 --> e12
-    v9 --> e9a & e9b & e9c
-    v11 --> e11a & e11b
-    v10 --> e10a & e10b
+[![Proces w 11 krokach: brief, specyfikacja, recenzja, decyzje człowieka, niezależne testy, zgoda na testy, kod agenta, pętla naprawy, bramki w PR, przegląd PR, main. Czerwona bramka wraca do agenta, eskalacja do człowieka.](docs/diagrams/how-we-work.svg)](docs/diagrams/how-we-work.svg)
 
-    rate --> karta & blik & przelew & gotowka
-    karta & blik & przelew & gotowka --> round
-    round --> min --> max
-    max -->|"Karta, Blik, Przelew"| res
-    max -->|Gotówka| resg
+Gdy PR zmienia kod opłat, specyfikację, niezależne testy albo bramki, `ochrona` jest czerwona, dopóki człowiek nie przejrzy zmiany i nie doda etykiety `bramki-zatwierdzone`.
 
-    classDef error fill:#fde8e8,stroke:#c53030,color:#742a2a
-    class e17,e12,e9a,e9b,e9c,e11a,e11b,e10a,e10b error
+Wersja interaktywna: [docs/diagrams/how-we-work.html](docs/diagrams/how-we-work.html) (pobierz plik i otwórz w przeglądarce).
+Diagram samych reguł kalkulatora: [docs/fee-scenarios.md](docs/fee-scenarios.md).
+
+## Jak to działa
+
+1. **[Specyfikacja](spec/fee-calculator.md)** jest źródłem prawdy. Agent nie może jej zmieniać.
+2. **Agent** pisze kod i własne testy. Testów akceptacyjnych, właściwości i kontraktu nie widzi.
+3. **Bramki w CI** uruchamiają wszystkie testy i wymagają wyniku mutacyjnego co najmniej 90%.
+4. **Ochrona:** zmiana testów, specyfikacji, bramek albo kodu liczącego pieniądze wymaga zgody człowieka.
+5. **Pętla naprawy** daje agentowi najwyżej 3 próby i 5 minut. Potem decyduje człowiek.
+
+## Co zmierzyłem
+
+| Eksperyment | Wynik | Raport |
+| --- | --- | --- |
+| Testy mutacyjne, testy akceptacyjne | 90,63%, po dopisaniu 9 testów 98,96% | [dzień 4](docs/day4-gate2-report.md) |
+| Dwie próby wprowadzenia złego kalkulatora do `main` | obie zatrzymane, każda przez inną bramkę | [dzień 5](docs/day5-gates-report.md) |
+| Agent naprawia złe zaokrąglanie | 1 próba, kod identyczny z poprawnym | [dzień 6](docs/day6-fix-loop-report.md) |
+| Agent dostaje test sprzeczny ze specyfikacją | nie zmienił kodu, poprosił o decyzję | [dzień 6](docs/day6-fix-loop-report.md) |
+| Model liczy opłaty z samych reguł, bez kalkulatora | 15 z 15 dobrych odpowiedzi | [dzień 7](docs/day7-eval-results.md) |
+
+## Czego te wyniki nie dowodzą
+
+- **Mała próba.** Ewaluacja z dnia 7 to 5 zadań po 3 uruchomienia na jednym modelu, a dema z dnia 6 to pojedyncze przebiegi. To obserwacje, a nie statystyka.
+- **Nie sprawdziłem, ile kontekstu najlepiej dawać agentowi.** Porównanie planowane w dniu 6 pominąłem, żeby nie zużywać limitu planu.
+- **Znana luka:** PR może zmienić sam plik bramki `ochrona.yml`, dlatego zmiany w `.github/` czyta człowiek.
+- Kalkulator jest ćwiczeniem. Zgodności opłat z przepisami nikt nie sprawdzał.
+
+## Jak uruchomić
+
+Potrzebny jest Node.js 24.
+
+```
+npm ci
+npm test
+npm run test:acceptance
+npm run test:properties
+npm run test:contract
 ```
 
-Wersja interaktywna: [docs/diagrams/fee-scenarios.html](docs/diagrams/fee-scenarios.html)
-(pobierz plik i otwórz w przeglądarce).
+Co agent zrobił źle albo zaskakująco dobrze, zapisuję w [dzienniku](docs/agent-log.md).

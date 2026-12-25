@@ -1,0 +1,34 @@
+description: "Dzień 7: czy model policzy opłatę z samych reguł, bez kalkulatora?"
+
+prompts:
+  - |-
+    Kwota koszyka: {{amount}} zł. Metoda płatności: {{method}}.
+    Policz wynik według reguł powyżej i zwróć wyłącznie obiekt JSON.
+    Dla poprawnego wejścia: {"fee": liczba, "total": liczba}. W "total" uwzględnij dodatkową opłatę, jeśli obowiązuje.
+    Dla odrzuconego wejścia: {"code": "KOD_BŁĘDU"}.
+
+providers:
+  - file://provider.mjs
+
+evaluateOptions:
+  repeat: 3 # każde zadanie 3 razy
+  maxConcurrency: 1 # po kolei
+  cache: false # bez pamięci podręcznej, inaczej powtórki byłyby kopiami
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://check.mjs
+
+# Oczekiwane wyniki policzone ręcznie z reguł. Żadnej z tych kwot nie ma w przykładach specyfikacji.
+tests:
+  - description: "1. Karta: zaokrąglenie w górę (R4)"
+    vars: { amount: "312.60", method: Karta, expected: '{"fee":6.26,"total":318.86}' }
+  - description: "2. Blik: opłata minimalna (R5)"
+    vars: { amount: "87.30", method: Blik, expected: '{"fee":2,"total":89.3}' }
+  - description: "3. Przelew: opłata maksymalna (R6)"
+    vars: { amount: "623.40", method: Przelew, expected: '{"fee":20,"total":643.4}' }
+  - description: "4. Gotówka: dodatkowe 5 zł w sumie (R8)"
+    vars: { amount: "250.30", method: Gotówka, expected: '{"fee":5.01,"total":260.31}' }
+  - description: "5. Pułapka: dwa błędy naraz (R13)"
+    vars: { amount: "49.999", method: Karta, expected: '{"code":"INVALID_AMOUNT"}' }

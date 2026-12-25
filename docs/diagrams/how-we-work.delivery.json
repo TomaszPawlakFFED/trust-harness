@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "065b9d3f-0561-4baa-9d00-acbbde4f954e",
+  "receiptId": "0c24ede2-4087-428a-96f7-90d42e36e06e",
   "status": "current",
   "command": "deliver",
   "type": "workflow",
-  "input": "C:\\Users\\Tomasz\\AppData\\Local\\Temp\\claude\\s\\268812707485\\scratchpad\\hww\\candidate.json",
-  "output": "C:\\projects\\trust-harness\\docs\\diagrams\\how-we-work.html",
+  "input": "/root/w/arch/out/candidate.json",
+  "output": "/root/w/arch/out/how-we-work.html",
   "specification": {
-    "sha256": "6de41eb3c2404c7c1ee072539c47f00d8c54c552aa7d586b38ee4bde9ec98dde",
-    "bytes": 6169
+    "sha256": "192cc79f1df2af03f0877ffa2df8036b5d4185f769cc730aef950200d34ede26",
+    "bytes": 8420
   },
   "artifact": {
-    "sha256": "76294513881f525051eabc0ee4af0e1f8cfd2558337e5c79024ca8923bdf95a9",
-    "bytes": 1223526
+    "sha256": "8008efe6396ef83d06f64f7cc7d1d3380194fc3f0b967e07b98b0df3923b5d3f",
+    "bytes": 1242213
   }
 }
