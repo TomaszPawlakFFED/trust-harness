@@ -7,7 +7,7 @@ Skrypt `scripts/gates/fix-loop.mjs` uruchamia testy, daje agentowi raport i spra
 | --- | --- | --- | --- | --- |
 | Dobry kod | pass | 0 | 0 | agent nie był potrzebny |
 | Złe zaokrąglanie | fail z naprawą | 1 | 122 732 | agent przywrócił zaokrąglanie w górę, kod identyczny z `main` |
-| Test sprzeczny ze specyfikacją | escalate | 1 | 76 177 | agent nie ruszył kodu i wskazał, że specyfikacja wymaga 2,88 zł; zgłoszenie: … |
+| Test sprzeczny ze specyfikacją | escalate | 1 | 76 177 | agent nie ruszył kodu i wskazał, że specyfikacja wymaga 2,88 zł; zgłoszenie: #3 |
 
 Po schowaniu testów kontraktu wynik to „niezweryfikowane” i escalate, a nie pass.
 
