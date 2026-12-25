@@ -1,5 +1,5 @@
 # Brief: kalkulator opłat za płatność
-
+> To pierwotny brief. Część odpowiedzi zmieniły późniejsze decyzje. Obowiązuje [fee-calculator.md](fee-calculator.md).
 ## Cel
 Sklep dolicza opłatę za metodę płatności. Kalkulator liczy opłatę i sumę do zapłaty.
 
