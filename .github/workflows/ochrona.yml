@@ -1,0 +1,37 @@
+name: Ochrona bramek
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ochrona:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Czy zmiana dotyka testów człowieka, specyfikacji albo bramek?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES_URL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
+          LABEL_URL: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/bramki-zatwierdzone
+          # Zgodą jest samo dodanie etykiety. Dotyczy tylko commita, który jest wtedy w PR.
+          APPROVED: ${{ github.event.action == 'labeled' && github.event.label.name == 'bramki-zatwierdzone' }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'bramki-zatwierdzone') }}
+        run: |
+          if [ "$APPROVED" = "false" ] && [ "$HAS_LABEL" = "true" ]; then
+            echo "Nowe zmiany po zgodzie: zdejmuję starą etykietę."
+            gh api -X DELETE "$LABEL_URL" || true
+          fi
+          gh api --paginate "$FILES_URL" --jq '.[] | .filename, (.previous_filename // empty)' > changed.txt
+          PROTECTED='^(spec/|tests/(acceptance|properties|contract)/|scripts/gates/|\.github/|\.claude/|CLAUDE\.md$|package(-lock)?\.json$|(vitest|vite|stryker)[^/]*$)'
+          if ! grep -E "$PROTECTED" changed.txt; then
+            echo "Żaden chroniony plik się nie zmienił."
+          elif [ "$APPROVED" = "true" ]; then
+            echo "Chronione pliki zmienione, człowiek zatwierdził to etykietą."
+          else
+            echo "::error::Zmieniono chronione pliki (lista powyżej). Człowiek musi przejrzeć zmiany i dodać etykietę bramki-zatwierdzone."
+            exit 1
+          fi

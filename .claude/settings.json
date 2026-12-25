@@ -13,7 +13,14 @@
       "Bash(npm run test:contract*)",
       "PowerShell(npm run test:acceptance*)",
       "PowerShell(npm run test:properties*)",
-      "PowerShell(npm run test:contract*)"
+      "PowerShell(npm run test:contract*)",
+      "Edit(/.github/**)",
+      "Edit(/.claude/**)",
+      "Edit(/scripts/gates/**)",
+      "Edit(/stryker*.json)",
+      "Edit(/vitest*.ts)",
+      "Bash(gh *)",
+      "PowerShell(gh *)"
     ]
   }
 }

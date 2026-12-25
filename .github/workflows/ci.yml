@@ -2,16 +2,109 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+env:
+  # W PR: ostatni commit gałęzi. Na main: wypchnięty commit.
+  EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
 jobs:
-  test:
+  testy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+      - name: Czy testujemy właściwą wersję?
+        run: |
+          mkdir -p reports
+          git rev-parse HEAD > reports/tested-sha.txt
+          test "$(cat reports/tested-sha.txt)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Testy agenta
+        id: agent
+        run: npm test -- --reporter=default --reporter=json --outputFile.json=reports/agent.json
+      - name: Testy akceptacyjne
+        id: acceptance
+        if: ${{ !cancelled() }}
+        run: npm run test:acceptance -- --reporter=default --reporter=json --outputFile.json=reports/acceptance.json
+      - name: Testy właściwości
+        id: properties
+        if: ${{ !cancelled() }}
+        run: npm run test:properties -- --reporter=default --reporter=json --outputFile.json=reports/properties.json
+      - name: Testy kontraktu
+        id: contract
+        if: ${{ !cancelled() }}
+        run: npm run test:contract -- --reporter=default --reporter=json --outputFile.json=reports/contract.json
+      - name: Zapisz wynik każdego kroku
+        if: ${{ !cancelled() }}
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: printf '%s' "$STEPS" > reports/steps.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: raport-testy
+          path: reports/
+
+  mutacje:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Czy kod nie wyłącza Strykera?
+        run: |
+          if grep -rniE 'stryker +disable' src; then
+            echo "::error::Kod wyłącza testy mutacyjne komentarzem."
+            exit 1
+          fi
+      - name: Wynik mutacyjny, próg 90%
+        run: npm run mutation:acceptance
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: raport-mutacje
+          path: reports/
+
+  dowody:
+    needs: [testy, mutacje]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+      - uses: actions/download-artifact@v8
+        with:
+          path: reports
+          pattern: raport-*
+          merge-multiple: true
+      - name: Złóż pakiet dowodów
+        run: |
+          node scripts/gates/evidence.mjs
+          cat evidence.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Dodaj komentarz do PR
+        if: ${{ github.event_name == 'pull_request' }}
+        # PR z forka ma token tylko do odczytu. Tabela i tak jest w podsumowaniu przebiegu.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr comment "$PR_URL" --body-file evidence.md --edit-last --create-if-none
