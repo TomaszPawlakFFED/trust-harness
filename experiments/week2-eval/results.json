@@ -1,0 +1,129 @@
+{
+  "model": "claude-haiku-5-5",
+  "rulesHash": "4f0190d4938b",
+  "total": 60,
+  "answered": 60,
+  "good": 58,
+  "tasks": [
+    {
+      "name": "1. Karta: zwykłe zaokrąglenie w górę (R4)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "2. Karta: końcówka 14,6204 też idzie w górę (R4)",
+      "passed": 2,
+      "answered": 3,
+      "verdict": "niestabilne"
+    },
+    {
+      "name": "3. Przelew: końcówka 8,321 idzie w górę (R4)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "4. Przelew: pełny grosz się nie zmienia (R4)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "5. Karta: tuż pod opłatą minimalną (R4, R5)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "6. Karta: tuż nad opłatą minimalną (R4, R5)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "7. Blik: duża kwota, nadal 2 zł (R5)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "8. Przelew: zaokrąglenie trafia w maksimum (R4, R6)",
+      "passed": 2,
+      "answered": 3,
+      "verdict": "niestabilne"
+    },
+    {
+      "name": "9. Najmniejsza kwota koszyka jest poprawna (R2)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "10. Gotówka tuż pod największą kwotą (R4, R8)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "11. Grosz powyżej zakresu (R11)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "12. Grosz poniżej zakresu (R11)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "13. Gotówka: opłata i 5 zł w sumie (R4, R8)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "14. Gotówka: minimum i dziwna wielkość liter (R3, R5, R8)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "15. Gotowka bez ó to nieznana metoda (R10)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "16. BLIK wielkimi literami jest poprawny (R3)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "17. Kwota ujemna to zła liczba, nie zły zakres (R9)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "18. Zły zakres i zła metoda: liczy się zakres (R13)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "19. Brak kwoty i zła metoda: liczy się brak kwoty (R12, R13)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    },
+    {
+      "name": "20. Trzy miejsca po przecinku, ale wartość poprawna (R1)",
+      "passed": 3,
+      "answered": 3,
+      "verdict": "stabilnie dobre"
+    }
+  ]
+}

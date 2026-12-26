@@ -1,0 +1,95 @@
+description: "Tydzień 2: pełna ewaluacja. Czy model policzy opłatę z samych reguł, bez kalkulatora?"
+
+# To samo pytanie co w dniu 7, żeby wyniki dało się porównać.
+prompts:
+  - |-
+    Kwota koszyka: {% if amount %}{{amount}} zł{% else %}(nie podano){% endif %}. Metoda płatności: {{method}}.
+    Policz wynik według reguł powyżej i zwróć wyłącznie obiekt JSON.
+    Dla poprawnego wejścia: {"fee": liczba, "total": liczba}. W "total" uwzględnij dodatkową opłatę, jeśli obowiązuje.
+    Dla odrzuconego wejścia: {"code": "KOD_BŁĘDU"}.
+
+providers:
+  - file://provider.mjs
+
+evaluateOptions:
+  repeat: 3 # każde zadanie 3 razy
+  maxConcurrency: 1 # po kolei
+  cache: false # bez pamięci podręcznej, inaczej powtórki byłyby kopiami
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://../day7-eval/check.mjs # ten sam sprawdzający co w dniu 7
+
+# Oczekiwane wyniki policzone z reguł, nie skopiowane z kalkulatora. Zgodność z nim sprawdza verify.mjs.
+# Żadnej z tych par kwota + metoda nie ma w przykładach specyfikacji ani w dniu 7.
+tests:
+  # A. Zaokrąglanie
+  - description: "1. Karta: zwykłe zaokrąglenie w górę (R4)"
+    metadata: { group: "A. Zaokrąglanie" }
+    vars: { amount: "287.45", method: Karta, expected: '{"fee":5.75,"total":293.2}' }
+  - description: "2. Karta: końcówka 14,6204 też idzie w górę (R4)"
+    metadata: { group: "A. Zaokrąglanie" }
+    vars: { amount: "731.02", method: Karta, expected: '{"fee":14.63,"total":745.65}' }
+  - description: "3. Przelew: końcówka 8,321 idzie w górę (R4)"
+    metadata: { group: "A. Zaokrąglanie" }
+    vars: { amount: "166.42", method: Przelew, expected: '{"fee":8.33,"total":174.75}' }
+  - description: "4. Przelew: pełny grosz się nie zmienia (R4)"
+    metadata: { group: "A. Zaokrąglanie" }
+    vars: { amount: "213.80", method: Przelew, expected: '{"fee":10.69,"total":224.49}' }
+
+  # B. Limity opłaty
+  - description: "5. Karta: tuż pod opłatą minimalną (R4, R5)"
+    metadata: { group: "B. Limity opłaty" }
+    vars: { amount: "99.99", method: Karta, expected: '{"fee":2,"total":101.99}' }
+  - description: "6. Karta: tuż nad opłatą minimalną (R4, R5)"
+    metadata: { group: "B. Limity opłaty" }
+    vars: { amount: "100.49", method: Karta, expected: '{"fee":2.01,"total":102.5}' }
+  - description: "7. Blik: duża kwota, nadal 2 zł (R5)"
+    metadata: { group: "B. Limity opłaty" }
+    vars: { amount: "938.17", method: Blik, expected: '{"fee":2,"total":940.17}' }
+  - description: "8. Przelew: zaokrąglenie trafia w maksimum (R4, R6)"
+    metadata: { group: "B. Limity opłaty" }
+    vars: { amount: "399.81", method: Przelew, expected: '{"fee":20,"total":419.81}' }
+
+  # C. Zakres kwoty
+  - description: "9. Najmniejsza kwota koszyka jest poprawna (R2)"
+    metadata: { group: "C. Zakres kwoty" }
+    vars: { amount: "50.00", method: Blik, expected: '{"fee":2,"total":52}' }
+  - description: "10. Gotówka tuż pod największą kwotą (R4, R8)"
+    metadata: { group: "C. Zakres kwoty" }
+    vars: { amount: "999.99", method: Gotówka, expected: '{"fee":20,"total":1024.99}' }
+  - description: "11. Grosz powyżej zakresu (R11)"
+    metadata: { group: "C. Zakres kwoty" }
+    vars: { amount: "1000.01", method: Blik, expected: '{"code":"AMOUNT_OUT_OF_RANGE"}' }
+  - description: "12. Grosz poniżej zakresu (R11)"
+    metadata: { group: "C. Zakres kwoty" }
+    vars: { amount: "49.99", method: Przelew, expected: '{"code":"AMOUNT_OUT_OF_RANGE"}' }
+
+  # D. Metody płatności
+  - description: "13. Gotówka: opłata i 5 zł w sumie (R4, R8)"
+    metadata: { group: "D. Metody płatności" }
+    vars: { amount: "318.07", method: Gotówka, expected: '{"fee":6.37,"total":329.44}' }
+  - description: "14. Gotówka: minimum i dziwna wielkość liter (R3, R5, R8)"
+    metadata: { group: "D. Metody płatności" }
+    vars: { amount: "76.15", method: gOTÓWKA, expected: '{"fee":2,"total":83.15}' }
+  - description: "15. Gotowka bez ó to nieznana metoda (R10)"
+    metadata: { group: "D. Metody płatności" }
+    vars: { amount: "240.00", method: Gotowka, expected: '{"code":"UNKNOWN_PAYMENT_METHOD"}' }
+  - description: "16. BLIK wielkimi literami jest poprawny (R3)"
+    metadata: { group: "D. Metody płatności" }
+    vars: { amount: "612.30", method: BLIK, expected: '{"fee":2,"total":614.3}' }
+
+  # E. Błędy i kolejność
+  - description: "17. Kwota ujemna to zła liczba, nie zły zakres (R9)"
+    metadata: { group: "E. Błędy i kolejność" }
+    vars: { amount: "-35.00", method: Karta, expected: '{"code":"INVALID_AMOUNT"}' }
+  - description: "18. Zły zakres i zła metoda: liczy się zakres (R13)"
+    metadata: { group: "E. Błędy i kolejność" }
+    vars: { amount: "1200.00", method: Czek, expected: '{"code":"AMOUNT_OUT_OF_RANGE"}' }
+  - description: "19. Brak kwoty i zła metoda: liczy się brak kwoty (R12, R13)"
+    metadata: { group: "E. Błędy i kolejność" }
+    vars: { amount: "", method: Czek, expected: '{"code":"EMPTY_AMOUNT"}' }
+  - description: "20. Trzy miejsca po przecinku, ale wartość poprawna (R1)"
+    metadata: { group: "E. Błędy i kolejność" }
+    vars: { amount: "205.310", method: Przelew, expected: '{"fee":10.27,"total":215.58}' }
