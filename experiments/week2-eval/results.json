@@ -4,7 +4,7 @@
   "testHash": "2477df36c8fa",
   "total": 60,
   "answered": 60,
-  "good": 54,
+  "good": 58,
   "tasks": [
     {
       "name": "1. Karta: zwykłe zaokrąglenie w górę (R4)",
@@ -14,9 +14,9 @@
     },
     {
       "name": "2. Karta: końcówka 14,6204 też idzie w górę (R4)",
-      "passed": 0,
+      "passed": 2,
       "answered": 3,
-      "verdict": "stały błąd"
+      "verdict": "niestabilne"
     },
     {
       "name": "3. Przelew: końcówka 8,321 idzie w górę (R4)",
@@ -50,9 +50,9 @@
     },
     {
       "name": "8. Przelew: zaokrąglenie trafia w maksimum (R4, R6)",
-      "passed": 0,
+      "passed": 2,
       "answered": 3,
-      "verdict": "stały błąd"
+      "verdict": "niestabilne"
     },
     {
       "name": "9. Najmniejsza kwota koszyka jest poprawna (R2)",
