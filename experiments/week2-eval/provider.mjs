@@ -6,6 +6,7 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { rulesHash, testHash } from './fingerprint.mjs';
 
 const MODEL = 'haiku'; // ten sam model co w dniu 7
 const LIMIT_MS = 90_000; // na jedną odpowiedź
@@ -16,6 +17,9 @@ const REPORTS = fileURLToPath(new URL('../../reports/', import.meta.url));
 const spec = readFileSync(new URL('../../spec/fee-calculator.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const rules = spec.slice(spec.indexOf('## Reguły biznesowe'), spec.indexOf('## Przykłady'));
 if (!rules.startsWith('## Reguły') || rules.length < 1000) throw new Error('Nie znalazłem reguł w spec/fee-calculator.md');
+
+// Odciski z chwili zadania pytania. Trafiają do każdej odpowiedzi, więc wynik zawsze wie, czego dotyczy.
+const fingerprints = { rulesHash: rulesHash(), testHash: testHash() };
 
 // Mały odbiornik śladów. Działa tylko na tym komputerze i tylko podczas ewaluacji.
 let receiver;
@@ -109,7 +113,7 @@ export default class ClaudeCodeProvider {
       output: answer.result,
       cost: answer.total_cost_usd,
       tokenUsage: { prompt, completion: output_tokens, total: prompt + output_tokens },
-      metadata: { model: Object.keys(answer.modelUsage ?? {}).join(', '), traceId },
+      metadata: { model: Object.keys(answer.modelUsage ?? {}).join(', '), traceId, ...fingerprints },
     };
   }
 }
