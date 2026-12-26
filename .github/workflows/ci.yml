@@ -80,8 +80,29 @@ jobs:
           name: raport-mutacje
           path: reports/
 
+  ewaluacja:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Czy zadania zgadzają się z kalkulatorem?
+        run: node experiments/week2-eval/verify.mjs
+      - name: Czy zapisany wynik jest aktualny i wystarczająco dobry?
+        run: node scripts/gates/eval-gate.mjs
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: raport-ewaluacja
+          path: reports/
+
   dowody:
-    needs: [testy, mutacje]
+    needs: [testy, mutacje, ewaluacja]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:

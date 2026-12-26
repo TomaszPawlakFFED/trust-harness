@@ -1,12 +1,11 @@
 // Zamienia wynik promptfoo i ślady w raport. Modelu nie uruchamia.
 // Użycie: node experiments/week2-eval/summary.mjs
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const RESULTS = 'reports/week2.json';
 const TRACES = 'reports/week2-traces.jsonl';
 const REPORT = 'docs/week2-eval-results.md';
-const SAVED = 'experiments/week2-eval/results.json'; // to przeczyta bramka w CI w Tygodniu 3
+const SAVED = 'experiments/week2-eval/results.json'; // to czyta bramka w CI: scripts/gates/eval-gate.mjs
 
 const rows = JSON.parse(readFileSync(RESULTS, 'utf8')).results.results;
 const number = (row) => Number.parseInt(row.testCase.description, 10);
@@ -89,10 +88,15 @@ const tokens = sum(answered.map((row) => row.response.tokenUsage?.total ?? 0));
 const cost = sum(answered.map((row) => row.response.cost ?? 0));
 const models = [...new Set(answered.map((row) => row.response.metadata?.model).filter(Boolean))].join(', ') || 'nieznany';
 
-// Odcisk reguł: gdy specyfikacja się zmieni, będzie widać, że wynik dotyczy starej wersji.
-const spec = readFileSync('spec/fee-calculator.md', 'utf8').replaceAll('\r\n', '\n');
-const rules = spec.slice(spec.indexOf('## Reguły biznesowe'), spec.indexOf('## Przykłady'));
-const rulesHash = createHash('sha256').update(rules).digest('hex').slice(0, 12);
+// Odciski zapisane przy odpowiedziach, a nie liczone teraz. Inaczej stary wynik udawałby nowy po zmianie reguł.
+const fingerprint = (key) => {
+  const found = [...new Set(answered.map((row) => row.response.metadata?.[key]))];
+  if (found.length === 1 && found[0]) return found[0];
+  console.error(`Odpowiedzi nie mają jednego wspólnego odcisku (${key}). Uruchom całą ewaluację od nowa.`);
+  process.exit(1);
+};
+const rulesHash = fingerprint('rulesHash');
+const testHash = fingerprint('testHash');
 
 // Twoje wnioski zostają, gdy uruchomisz skrypt drugi raz.
 const old = existsSync(REPORT) ? readFileSync(REPORT, 'utf8').replaceAll('\r\n', '\n') : '';
@@ -146,6 +150,6 @@ ${conclusions}
 writeFileSync(REPORT, report);
 writeFileSync(
   SAVED,
-  `${JSON.stringify({ model: models, rulesHash, total: rows.length, answered: answered.length, good: good.length, tasks: tasks.map(({ name, passed, answered: done, verdict }) => ({ name, passed, answered: done, verdict })) }, null, 2)}\n`,
+  `${JSON.stringify({ model: models, rulesHash, testHash, total: rows.length, answered: answered.length, good: good.length, tasks: tasks.map(({ name, passed, answered: done, verdict }) => ({ name, passed, answered: done, verdict })) }, null, 2)}\n`,
 );
 console.log(report);

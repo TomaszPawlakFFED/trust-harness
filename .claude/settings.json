@@ -17,6 +17,7 @@
       "Edit(/.github/**)",
       "Edit(/.claude/**)",
       "Edit(/scripts/gates/**)",
+      "Edit(/experiments/week2-eval/**)",
       "Edit(/stryker*.json)",
       "Edit(/vitest*.ts)",
       "Bash(gh *)",

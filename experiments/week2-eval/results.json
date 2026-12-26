@@ -1,6 +1,7 @@
 {
   "model": "claude-haiku-5-5",
   "rulesHash": "4f0190d4938b",
+  "testHash": "2477df36c8fa",
   "total": 60,
   "answered": 60,
   "good": 58,

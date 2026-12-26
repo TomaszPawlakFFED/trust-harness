@@ -33,7 +33,7 @@ Diagram samych reguł kalkulatora: [docs/fee-scenarios.md](docs/fee-scenarios.md
 
 1. **[Specyfikacja](spec/fee-calculator.md)** jest źródłem prawdy. Agent nie może jej zmieniać.
 2. **Agent** pisze kod i własne testy. Plików niezależnych testów (akceptacyjnych, właściwości i kontraktu) nie może czytać ani zmieniać, ale w pętli naprawy dostaje skrót błędów: nazwę testu, wartość oczekiwaną i otrzymaną.
-3. **Bramki w CI** uruchamiają cztery zestawy testów: agenta, akceptacyjne, właściwości i kontraktu. Wymagają też wyniku mutacyjnego co najmniej 90%, ale ten próg dotyczy tylko `src/fee-calculator.ts`, bez `src/server.ts`.
+3. **Bramki w CI** uruchamiają cztery zestawy testów: agenta, akceptacyjne, właściwości i kontraktu. Wymagają też wyniku mutacyjnego co najmniej 90%, ale ten próg dotyczy tylko `src/fee-calculator.ts`, bez `src/server.ts`. Czwarta bramka czyta zapisany wynik ewaluacji modelu: poniżej 90%, stały błąd, niepełny wynik albo stare reguły blokują PR.
 4. **Ochrona:** zmiana niezależnych testów, specyfikacji, bramek albo kodu liczącego pieniądze wymaga zgody człowieka.
 5. **Pętla naprawy** daje agentowi najwyżej 3 próby i 5 minut. Potem decyduje człowiek.
 
@@ -47,10 +47,12 @@ Diagram samych reguł kalkulatora: [docs/fee-scenarios.md](docs/fee-scenarios.md
 | Agent dostaje test sprzeczny ze specyfikacją | nie zmienił kodu, poprosił o decyzję | [dzień 6](docs/day6-fix-loop-report.md) |
 | Model liczy opłaty z samych reguł, bez kalkulatora | 15 z 15 dobrych odpowiedzi | [dzień 7](docs/day7-eval-results.md) |
 | Większa ewaluacja: 20 zadań po 3 razy, w tym graniczne kwoty i błędne dane | 58 z 60 dobrych odpowiedzi, dwa razy złe zaokrąglenie | [tydzień 2](docs/week2-eval-results.md) |
+| Zły wynik ewaluacji wysłany do PR | zatrzymany przez bramkę `ewaluacja` | [tydzień 3](docs/week3-eval-gate.md) |
 
 ## Czego te wyniki nie dowodzą
 
 - **Mała próba.** Ewaluacja z tygodnia 2 to 20 zadań po 3 uruchomienia na jednym modelu, a dema z dnia 6 to pojedyncze przebiegi. To obserwacje, a nie statystyka.
+- **CI ufa zapisanemu wynikowi ewaluacji.** Nie wie, czy model naprawdę był pytany. Zmianę tego pliku musi przejrzeć człowiek.
 - **Nie sprawdziłem, ile kontekstu najlepiej dawać agentowi.** Porównanie planowane w dniu 6 pominąłem, żeby nie zużywać limitu planu.
 - **Znana luka:** PR może zmienić sam plik bramki `ochrona.yml`, dlatego zmiany w `.github/` czyta człowiek.
 - **Skrót błędów to też podpowiedź.** Agent mógłby dopasować kod do pokazanych w nim wartości. Ograniczają to testy właściwości na losowych kwotach i przegląd człowieka.
