@@ -10,8 +10,8 @@ export type FeeError = {
 };
 
 // Kwoty w całkowitych groszach (A14).
-const MIN_AMOUNT = 50_00;
-const MAX_AMOUNT = 1000_00;
+const MIN_AMOUNT = 1;
+const MAX_AMOUNT = 10_000_00;
 const MIN_FEE = 2_00;
 const MAX_FEE = 20_00;
 const CASH_SURCHARGE = 5_00;

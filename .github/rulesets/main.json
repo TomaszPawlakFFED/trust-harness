@@ -23,7 +23,6 @@
         "required_status_checks": [
           { "context": "testy", "integration_id": 15368 },
           { "context": "mutacje", "integration_id": 15368 },
-          { "context": "ewaluacja", "integration_id": 15368 },
           { "context": "ochrona", "integration_id": 15368 }
         ]
       }

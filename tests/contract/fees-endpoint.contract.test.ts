@@ -74,7 +74,7 @@ describe('POST /fees/calculate: żądanie odrzucone', () => {
   it.each([
     { opis: 'TC-R14-02: nieznana metoda', body: '{"amount":143.56,"paymentMethod":"Czek"}', type: 'application/json', expected: UNKNOWN_PAYMENT_METHOD },
     { opis: 'TC-R16-01: kwota jako tekst nie jest zamieniana na liczbę', body: '{"amount":"143.56","paymentMethod":"Karta"}', type: 'application/json', expected: INVALID_AMOUNT },
-    { opis: 'TC-R16-02: kolejność błędów zachowana przez HTTP', body: '{"amount":10,"paymentMethod":"Czek"}', type: 'application/json', expected: AMOUNT_OUT_OF_RANGE },
+    { opis: 'TC-R16-02: kolejność błędów zachowana przez HTTP', body: '{"amount":0,"paymentMethod":"Czek"}', type: 'application/json', expected: AMOUNT_OUT_OF_RANGE },
     { opis: 'TC-R17-01: puste body', body: '', type: 'application/json', expected: MALFORMED_REQUEST },
     { opis: 'TC-R17-02: niepoprawny JSON', body: '{"amount":', type: 'application/json', expected: MALFORMED_REQUEST },
     { opis: 'TC-R17-03: tablica', body: '[]', type: 'application/json', expected: MALFORMED_REQUEST },
@@ -91,7 +91,7 @@ describe('POST /fees/calculate: żądanie odrzucone', () => {
 
 describe('POST /fees/calculate: losowe żądania', () => {
   const methodArb = fc.oneof(fc.constantFrom('Karta', 'Blik', 'Przelew', 'Gotówka'), fc.jsonValue());
-  const amountArb = fc.oneof(fc.integer({ min: 5_000, max: 100_000 }).map((g) => g / 100), fc.jsonValue());
+  const amountArb = fc.oneof(fc.integer({ min: 1, max: 1_000_000 }).map((g) => g / 100), fc.jsonValue());
 
   it('R14: endpoint zwraca dokładnie wynik funkcji calculateFee', async () => {
     await fc.assert(

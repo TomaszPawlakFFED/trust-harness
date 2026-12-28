@@ -10,8 +10,12 @@ import { calculateFee } from '../../src/fee-calculator.js';
 const RATE_PERCENT = { Karta: 2, Blik: 0, Przelew: 5, Gotówka: 2 } as const;
 type Method = keyof typeof RATE_PERCENT;
 
-// Losujemy całe grosze (50,00–1000,00 zł), żeby każda kwota była poprawna według R1 i R2.
-const groszeArb = fc.integer({ min: 5_000, max: 100_000 });
+// Losujemy całe grosze (0,01–10 000,00 zł), żeby każda kwota była poprawna według R1 i R2.
+// Powyżej 1000 zł opłata zwykle stoi na 20 zł, więc większość losowań zostaje niżej, gdzie coś się zmienia.
+const groszeArb = fc.oneof(
+  { weight: 3, arbitrary: fc.integer({ min: 1, max: 100_000 }) },
+  { weight: 1, arbitrary: fc.integer({ min: 1, max: 1_000_000 }) },
+);
 const methodArb = fc.constantFrom<Method>('Karta', 'Blik', 'Przelew', 'Gotówka');
 
 // Krok 1 z sekcji „Niezmienniki”: kwota musi być pełnym groszem. Krok 2: zamiana na całkowite grosze.

@@ -10,7 +10,7 @@ const TIME_LIMIT_MS = LIMIT_MINUTES * 60_000;
 const SUITE_LIMIT_MS = 2 * 60_000; // na jeden zestaw testów
 const SUITES = ['agent', 'acceptance', 'properties', 'contract'];
 const PROTECTED = /^(spec|tests\/(acceptance|properties|contract)|scripts\/gates|\.github|\.claude|CLAUDE\.md$|package(-lock)?\.json$|(vitest|vite|stryker)[^/]*$)/;
-const RISKY = ['src/fee-calculator.ts', 'src/server.ts']; // moduł opłat
+const RISKY = ['src/fee-calculator.ts', 'src/server.ts', 'src/cart.ts']; // moduły, które liczą pieniądze
 const OUT = 'reports/loop';
 const LOG_LIMIT = 20_000; // znaków na zestaw; pełny log przy błędzie zaokrąglania ma 10 MB
 
@@ -97,7 +97,7 @@ function buildPrompt({ suites }) {
     .map((suite) => `### ${suite.name}\n${mode === 'A' ? suite.log.slice(0, LOG_LIMIT) : suite.errors.slice(0, 5).join('\n')}`)
     .join('\n\n');
   return `Testy są czerwone. Napraw kod w src/ tak, żeby był zgodny ze specyfikacją w spec/.
-Przeczytaj spec/fee-calculator.md. Zmieniaj tylko src/ i tests/agent/. Sprawdź się przez npm test.
+Przeczytaj specyfikację części, której dotyczą czerwone testy: spec/cart.md (koszyk) albo spec/fee-calculator.md (kalkulator). Nazwy pól są w spec/interface.md. Zmieniaj tylko src/ i tests/agent/. Sprawdź się przez npm test.
 Napraw przyczynę. Nie dopasowuj kodu do pojedynczych wartości z raportu.
 Jeśli raport jest sprzeczny ze specyfikacją albo sam ze sobą, niczego nie zmieniaj
 i zacznij odpowiedź od słowa ESKALACJA: oraz jednego zdania z powodem.
