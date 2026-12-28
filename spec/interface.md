@@ -1,6 +1,7 @@
-# Interfejs kalkulatora
+# Interfejs kalkulatora i koszyka
 
-Umowa między testami akceptacyjnymi a implementacją. Doprecyzowuje R14 i R15 z [fee-calculator.md](fee-calculator.md).
+Umowa między testami akceptacyjnymi a implementacją. Doprecyzowuje R14 i R15 z [fee-calculator.md](fee-calculator.md)
+oraz K7, K13, K14 i K17 z [cart.md](cart.md) (sekcja „Koszyk” na końcu).
 W razie rozbieżności specyfikacja ma pierwszeństwo.
 
 ## Moduł
@@ -49,3 +50,39 @@ export function createFeeServer(): Server;
 - Import pliku niczego nie uruchamia.
 - `POST /fees/calculate` działa według R14, R16 i R17. Każda odpowiedź ma `Content-Type: application/json`.
 - Inne ścieżki i metody HTTP są poza kontraktem.
+
+## Koszyk
+
+- Plik: `src/cart.ts`
+- Eksport nazwany: `calculateCart` (bez eksportu domyślnego)
+- Funkcja jest synchroniczna i nie rzuca wyjątku.
+
+```ts
+export type CartItem = { product: string; quantity: number; value: number };
+
+export type CartSuccess = { amount: number; items: CartItem[] };
+
+export type CartErrorCode =
+  | 'EMPTY_CART'
+  | 'MISSING_CART'
+  | 'INVALID_ITEM'
+  | 'UNKNOWN_PRODUCT'
+  | 'INVALID_QUANTITY'
+  | 'CART_AMOUNT_TOO_HIGH';
+
+export type CartError = { code: CartErrorCode; error: string };
+
+export type CartFailure = { errors: CartError[] };
+
+export function calculateCart(cart: unknown): CartSuccess | CartFailure;
+```
+
+Na wejściu jest lista pozycji: `[{ product: 'Plecak', quantity: 1 }, { product: 'Kubek', quantity: 1 }]`.
+Wynik to `{ amount: 143.56, items: [{ product: 'Plecak', quantity: 1, value: 119 }, { product: 'Kubek', quantity: 1, value: 24.56 }] }`.
+
+- `amount` to kwota koszyka. Tę samą wartość przyjmuje potem `calculateFee(amount, paymentMethod)`.
+- Kwoty są w złotych, tak jak w kalkulatorze.
+- Odrzucony koszyk zwraca tylko `errors`, a poprawny tylko `amount` i `items`. Innych pól nie ma.
+- Wszystko, co nie jest listą, to brak koszyka (`MISSING_CART`), także obiekt `{}` i liczba.
+- Pozycja bez nazwy produktu (`INVALID_ITEM`) to: pozycja, która nie jest obiektem, oraz `product`, którego brakuje, który jest pustym tekstem albo nie jest tekstem. Same spacje to nieznany produkt (`UNKNOWN_PRODUCT`).
+- Inne pola pozycji, np. cena podana przez klienta, są ignorowane (K10).

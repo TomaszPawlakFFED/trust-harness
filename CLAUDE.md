@@ -1,7 +1,7 @@
 # Trust Harness: zasady dla agenta
 
 ## Źródło prawdy
-- spec/glossary.md (nazwy), spec/cart.md (koszyk), spec/fee-calculator.md, spec/openapi.yaml i spec/interface.md (kalkulator).
+- spec/glossary.md (nazwy), spec/cart.md (koszyk), spec/fee-calculator.md, spec/openapi.yaml (kalkulator) i spec/interface.md (nazwy funkcji i pól).
 - Jeśli specyfikacja jest niejasna albo sprzeczna, zatrzymaj się i zadaj pytanie. Nie zgaduj.
 
 ## Czego nie wolno ruszać
