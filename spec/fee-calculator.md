@@ -14,15 +14,14 @@ Projekt ćwiczebny: zgodność opłat z przepisami nie była sprawdzana.
 
 ## Słownik pojęć
 
+Wspólne pojęcia (kwota koszyka, metoda płatności, opłata, dodatkowa opłata, suma, grosz) są w [glossary.md](glossary.md).
+Tu są doprecyzowania i pojęcia używane tylko w kalkulatorze:
+
 | Pojęcie | Znaczenie |
 | --- | --- |
-| **Kwota koszyka** | Wartość zakupów w PLN przed doliczeniem opłaty. Dana wejściowa. |
-| **Metoda płatności** | Sposób zapłaty wybrany przez klienta: `Karta`, `Blik`, `Przelew` albo `Gotówka`. Dana wejściowa. |
 | **Opłata naliczona** | Kwota wynikająca z samej stawki (R3), przed zaokrągleniem i przed zastosowaniem limitów. |
-| **Opłata** | Kwota w PLN doliczana za metodę płatności, po zaokrągleniu (R4) i zastosowaniu limitów (R5, R6). |
-| **Dodatkowa opłata** | Stała kwota z R8, doliczana tylko dla metody `Gotówka` obok opłaty. Nie wchodzi w skład opłaty i nie podlega R4–R6. |
-| **Suma** | Kwota do zapłaty: kwota koszyka + opłata, a dla metody `Gotówka` także dodatkowa opłata. |
-| **Grosz** | 0,01 zł, najmniejsza jednostka kwoty. „Pełny grosz” to kwota bez ułamków grosza. |
+| **Opłata** | Opłata naliczona po zaokrągleniu (R4) i zastosowaniu limitów (R5, R6). |
+| **Dodatkowa opłata** | Stała kwota z R8. Nie podlega R4–R6. |
 | **Poprawne wejście** | Kwota koszyka zgodna z R1 i R2 oraz metoda płatności z R3. |
 | **Odrzucone wejście** | Wejście, dla którego funkcja zwraca błąd z R9–R12. Nieczytelne żądanie (R17) nim nie jest, bo nie dociera do funkcji. |
 
