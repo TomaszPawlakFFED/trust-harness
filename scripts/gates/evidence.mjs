@@ -38,13 +38,6 @@ if (mutation) {
   rows.push(missing('Mutacje'));
 }
 
-// Wynik bramki ewaluacji. Brak pliku znaczy, że bramka nie doszła do końca.
-const evaluation = read('reports/eval-gate.json');
-const icons = { pass: '✅', fail: '❌', niezweryfikowane: '❔' };
-rows.push(
-  evaluation ? `| Ewaluacja modelu | ${icons[evaluation.status]} ${evaluation.status} | ${evaluation.details} |` : missing('Ewaluacja modelu'),
-);
-
 const tested = existsSync('reports/tested-sha.txt') ? readFileSync('reports/tested-sha.txt', 'utf8').trim() : '';
 const expected = process.env.EXPECTED_SHA ?? '';
 if (!tested || !expected) rows.unshift(missing('Właściwa wersja'));

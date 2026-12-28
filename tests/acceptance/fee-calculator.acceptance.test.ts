@@ -28,6 +28,10 @@ describe('Przykłady ze specyfikacji: poprawne wejście', () => {
     { nr: 17, amount: 400.01, method: 'Przelew', expected: { fee: 20, total: 420.01 } },
     { nr: 18, amount: 50, method: 'Gotówka', expected: { fee: 2, total: 57, surcharge } },
     { nr: 19, amount: 1000, method: 'Gotówka', expected: { fee: 20, total: 1025, surcharge } },
+    { nr: 20, amount: 0.01, method: 'Karta', expected: { fee: 2, total: 2.01 } },
+    { nr: 21, amount: 0.01, method: 'Gotówka', expected: { fee: 2, total: 7.01, surcharge } },
+    { nr: 22, amount: 10000, method: 'Przelew', expected: { fee: 20, total: 10020 } },
+    { nr: 23, amount: 10000, method: 'Gotówka', expected: { fee: 20, total: 10025, surcharge } },
   ])('przykład $nr: $amount zł, $method', ({ amount, method, expected }) => {
     expect(calculateFee(amount, method)).toStrictEqual(expected);
   });
@@ -53,15 +57,14 @@ describe('Przypadki spoza tabeli przykładów', () => {
     { opis: 'R9: same spacje', amount: '   ', method: 'Karta', expected: INVALID_AMOUNT },
     { opis: 'R9: NaN', amount: NaN, method: 'Karta', expected: INVALID_AMOUNT },
     { opis: 'R9: Infinity', amount: Infinity, method: 'Karta', expected: INVALID_AMOUNT },
-    { opis: 'R11: grosz poniżej minimum', amount: 49.99, method: 'Karta', expected: AMOUNT_OUT_OF_RANGE },
-    { opis: 'R11: grosz powyżej maksimum', amount: 1000.01, method: 'Karta', expected: AMOUNT_OUT_OF_RANGE },
+    { opis: 'R11: grosz powyżej maksimum', amount: 10000.01, method: 'Karta', expected: AMOUNT_OUT_OF_RANGE },
     { opis: 'R10: brak metody', amount: 143.56, method: undefined, expected: UNKNOWN_PAYMENT_METHOD },
     { opis: 'R10: Gotowka bez „ó”', amount: 143.56, method: 'Gotowka', expected: UNKNOWN_PAYMENT_METHOD },
     { opis: 'R10: spacje wokół nazwy', amount: 143.56, method: ' Karta ', expected: UNKNOWN_PAYMENT_METHOD },
     { opis: 'R10: „ó” z dwóch znaków Unicode', amount: 143.56, method: 'Goto\u0301wka', expected: UNKNOWN_PAYMENT_METHOD },
-    { opis: 'R13: zła liczba miejsc i zakres', amount: 10.567, method: 'Karta', expected: INVALID_AMOUNT },
+    { opis: 'R13: zła liczba miejsc i zakres', amount: 10000.567, method: 'Karta', expected: INVALID_AMOUNT },
     { opis: 'R13: brak kwoty i nieznana metoda', amount: undefined, method: 'Czek', expected: EMPTY_AMOUNT },
-    { opis: 'R13: zakres i nieznana metoda', amount: 49.99, method: 'Czek', expected: AMOUNT_OUT_OF_RANGE },
+    { opis: 'R13: zakres i nieznana metoda', amount: 10000.01, method: 'Czek', expected: AMOUNT_OUT_OF_RANGE },
     { opis: 'R10: nieobsługiwana płatność odroczona', amount: 143.56, method: 'payLater', expected: UNKNOWN_PAYMENT_METHOD },
     { opis: 'R10: literówka w nazwie metody', amount: 143.56, method: 'Kartaa', expected: UNKNOWN_PAYMENT_METHOD },
 

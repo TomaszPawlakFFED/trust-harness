@@ -9,11 +9,10 @@ Pojęcia: [glossary.md](../spec/glossary.md).
 
 Rabaty, stany magazynowe, dostawa, zmiana cen w trakcie zakupów (decyzja 14).
 
-## Założenie: zakres kalkulatora
+## Zgodność z kalkulatorem
 
-Kalkulator będzie przyjmował kwotę koszyka od 0,01 zł do 10 000,00 zł. Tę zmianę wprowadzi osobny PR przed E2 (decyzja 1).
-Dziś R2 w [fee-calculator.md](../spec/fee-calculator.md) dopuszcza od 50,00 zł do 1000,00 zł, więc do czasu tej zmiany
-kalkulator odrzuca część kwot poprawnych koszyków, np. 1,10 zł i 1001,10 zł.
+Kalkulator przyjmuje kwotę koszyka od 0,01 zł do 10 000,00 zł (R2 i A28 w [fee-calculator.md](../spec/fee-calculator.md)),
+więc przyjmuje kwotę każdego poprawnego koszyka (decyzja 1).
 
 ## Reguły
 
@@ -111,7 +110,7 @@ Brak. Pytania 1–10 i 12–14 są zamknięte, a pytanie 11 jest odłożone.
 | 1 | Czy można wybrać ten sam produkt kilka razy? | Tak, razem do 99 sztuk (K5, K6) |
 | 2 | Czy jest jakaś maksymalna ilość produktów? | Tak, 99 sztuk jednego produktu (K5) |
 | 3 | Czy jest jakiś limit produktów? | Tylko limit z K5 i maksimum kwoty z K4 |
-| 4 | Co z koszykiem, którego kwotę odrzuca kalkulator? | Zmieni się zakres kalkulatora (sekcja „Założenie”) |
+| 4 | Co z koszykiem, którego kwotę odrzuca kalkulator? | Takiego koszyka nie ma: kalkulator przyjmuje każdą kwotę poprawnego koszyka (sekcja „Zgodność z kalkulatorem”) |
 | 5 | Czy pusty koszyk jest poprawny? | Nie, to błąd (K7) |
 | 6 | Co z kilkoma pozycjami tego samego produktu? | Łączy się je w jedną (K6) |
 | 7 | Czego dotyczy limit? | Sztuk jednego produktu razem (K5, K6) |

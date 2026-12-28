@@ -28,6 +28,10 @@ describe('przykłady ze specyfikacji', () => {
     [17, 400.01, 'Przelew', { fee: 20, total: 420.01 }],
     [18, 50, 'Gotówka', { fee: 2, total: 57, surcharge: SURCHARGE }],
     [19, 1000, 'Gotówka', { fee: 20, total: 1025, surcharge: SURCHARGE }],
+    [20, 0.01, 'Karta', { fee: 2, total: 2.01 }],
+    [21, 0.01, 'Gotówka', { fee: 2, total: 7.01, surcharge: SURCHARGE }],
+    [22, 10000, 'Przelew', { fee: 20, total: 10020 }],
+    [23, 10000, 'Gotówka', { fee: 20, total: 10025, surcharge: SURCHARGE }],
   ])('przykład %i: %d, %s', (_nr, amount, method, expected) => {
     // toStrictEqual wykrywa też nadmiarowe pola ustawione na undefined (R15).
     expect(calculateFee(amount, method)).toStrictEqual(expected);
@@ -53,15 +57,15 @@ describe('kwota koszyka', () => {
     ['obiekt Number', new Number(100)],
     ['symbol', Symbol('100')],
     ['mała ujemna', -0.01],
-    ['3 miejsca, tuż pod minimum', 49.999],
-    ['3 miejsca, tuż nad maksimum', 1000.001],
+    ['3 miejsca, tuż pod minimum', 0.009],
+    ['3 miejsca, tuż nad maksimum', 10000.001],
     ['bardzo mała', 1e-7],
     ['4 miejsca', 100.0001],
   ])('R9: %s nie spełnia warunku', (_name, amount) => {
     expect(calculateFee(amount, 'Karta')).toStrictEqual(INVALID);
   });
 
-  it.each([[-0], [0.01], [49.99], [1000.01], [1e21], [Number.MAX_VALUE]])(
+  it.each([[-0], [0], [10000.01], [1e21], [Number.MAX_VALUE]])(
     'R11: %d jest spoza zakresu',
     (amount) => {
       expect(calculateFee(amount, 'Karta')).toStrictEqual(OUT_OF_RANGE);
@@ -110,10 +114,10 @@ describe('metoda płatności', () => {
 describe('R13: kolejność błędów', () => {
   it.each([
     ['R12 przed R10', undefined, 'Czek', EMPTY],
-    ['R9 przed R11', 10.567, 'Karta', INVALID],
+    ['R9 przed R11', 10000.567, 'Karta', INVALID],
     ['R9 przed R10', '143.56', 'Czek', INVALID],
-    ['R9 przed R11 i R10', 10.567, undefined, INVALID],
-    ['R11 przed R10', 10, 'Czek', OUT_OF_RANGE],
+    ['R9 przed R11 i R10', 10000.567, undefined, INVALID],
+    ['R11 przed R10', 0, 'Czek', OUT_OF_RANGE],
   ])('%s', (_name, amount, method, expected) => {
     expect(calculateFee(amount, method)).toStrictEqual(expected);
   });
@@ -132,7 +136,8 @@ describe('niezmienniki dla każdej poprawnej kwoty koszyka', () => {
     const violations: string[] = [];
     let previousFee = 0;
 
-    for (let grosze = 5000; grosze <= 100000; grosze++) {
+    // Do 1000 zł grosz po groszu. Wyżej opłata się już nie zmienia, więc wystarczy co 97 groszy.
+    for (let grosze = 1; grosze <= 1_000_000; grosze += grosze < 100_000 ? 1 : 97) {
       const result = calculateFee(grosze / 100, method) as FeeSuccess;
       const fee = toGrosze(result.fee);
 

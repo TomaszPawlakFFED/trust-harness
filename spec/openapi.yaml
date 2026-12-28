@@ -69,10 +69,10 @@ components:
       properties:
         amount:
           type: number
-          minimum: 50
-          maximum: 1000
+          minimum: 0.01
+          maximum: 10000
           description: |
-            Kwota koszyka, od 50,00 zł do 1000,00 zł włącznie (R2), najwyżej 2 miejsca po przecinku.
+            Kwota koszyka, od 0,01 zł do 10 000,00 zł włącznie (R2), najwyżej 2 miejsca po przecinku.
             Liczy się wartość, nie zapis: `143.560` to `143.56` (R1).
 
             Limit miejsc po przecinku celowo nie jest zapisany jako `multipleOf: 0.01`. Walidatory liczące
@@ -100,8 +100,8 @@ components:
           description: Opłata po zaokrągleniu w górę do pełnego grosza i zastosowaniu limitów (R4–R6), bez dodatkowej opłaty z `surcharge`.
         total:
           type: number
-          minimum: 52
-          maximum: 1025
+          minimum: 2.01
+          maximum: 10025
           description: Suma, czyli kwota koszyka + opłata, a dla metody `Gotówka` także dodatkowa opłata (R7).
         surcharge:
           $ref: '#/components/schemas/Surcharge'
@@ -171,7 +171,7 @@ components:
     AmountOutOfRangeError:
       type: object
       additionalProperties: false
-      description: Kwota koszyka od 0 zł do 49,99 zł albo powyżej 1000,00 zł (R11).
+      description: Kwota koszyka równa 0 zł albo powyżej 10 000,00 zł (R11).
       required: [code, error]
       properties:
         code:
@@ -274,7 +274,7 @@ components:
       summary: 'Spoza tabeli przykładów: brak kwoty koszyka (R12)'
       value: { code: EMPTY_AMOUNT, error: Pusta kwota }
     R13KilkaBledowResponse:
-      summary: 'Spoza tabeli przykładów: 10,567 zł łamie R9 i R11, zwracany jest pierwszy błąd (R13)'
+      summary: 'Spoza tabeli przykładów: 10 000,567 zł łamie R9 i R11, zwracany jest pierwszy błąd (R13)'
       value: { code: INVALID_AMOUNT, error: Liczba nie spełnia warunku }
     R17NieczytelneZadanieResponse:
       summary: 'Spoza tabeli przykładów: niepoprawny JSON (R17)'

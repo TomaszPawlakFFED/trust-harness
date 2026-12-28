@@ -34,7 +34,7 @@ Tu są doprecyzowania i pojęcia używane tylko w kalkulatorze:
 | Nr | Reguła |
 | --- | --- |
 | **R1** | Kwoty są w PLN, wyrażone w złotych. Kwota jest liczbą z kropką dziesiętną i ma najwyżej 2 miejsca po przecinku, np. `143.56`. Liczy się wartość, nie zapis: `143.5` to 143,50 zł, a `143.560` to 143,56 zł (D3, D4, A3, A7). |
-| **R2** | Kwota koszyka wynosi od 50,00 zł do 1000,00 zł włącznie (D5). |
+| **R2** | Kwota koszyka wynosi od 0,01 zł do 10 000,00 zł włącznie (D5, A28). |
 | **R3** | Opłata naliczona zależy od metody: `Karta` 2% kwoty koszyka, `Blik` 0%, `Przelew` 5%, `Gotówka` 2% (oraz osobno dodatkowa opłata z R8). Opłata za `Blik` po zastosowaniu R5 zawsze wynosi 2,00 zł. Wielkość liter w nazwie metody nie ma znaczenia, np. `karta` i `KARTA` to `Karta`; poza tym nazwa musi się zgadzać dokładnie (D1, A1, A3, A12, A18, A21). |
 | **R4** | Opłatę naliczoną zaokrągla się w górę do pełnego grosza, np. 2,8712 zł → 2,88 zł. Kwota będąca już pełnym groszem się nie zmienia (D2). |
 | **R5** | Opłata minimalna wynosi 2,00 zł: niższą zaokrągloną opłatę naliczoną podnosi się do 2,00 zł. Dotyczy to każdej metody, także `Blik` (D6, A1). |
@@ -63,12 +63,12 @@ Tabela podaje przypadki w kolejności sprawdzania (R13).
 | --- | --- | --- | --- |
 | 1 | **R12** | Brak kwoty koszyka: wartość niepodana, `null` albo pusty tekst `""` (A6, A11) | „Pusta kwota” |
 | 2 | **R9** | Kwota koszyka, która nie jest liczbą, jest ujemna albo ma więcej niż 2 miejsca po przecinku. Liczbą nie jest też `NaN`, wartość nieskończona ani żaden niepusty tekst, także `"143.56"` i same spacje (D7, A9, A17) | „Liczba nie spełnia warunku” |
-| 3 | **R11** | Kwota koszyka nieujemna, spoza zakresu z R2: od 0 zł do 49,99 zł albo powyżej 1000,00 zł (D5, A2) | „Kwota spoza zakresu” |
+| 3 | **R11** | Kwota koszyka nieujemna, spoza zakresu z R2: 0 zł albo powyżej 10 000,00 zł (D5, A2, A28) | „Kwota spoza zakresu” |
 | 4 | **R10** | Brak metody płatności albo metoda spoza R3, także `Gotowka`, `" Karta "` i zapis z „ó” złożonym z dwóch znaków Unicode (A4, A9, A18) | „Nieznana metoda płatności” |
 
 | Nr | Reguła |
 | --- | --- |
-| **R13** | Gdy wejście łamie kilka reguł naraz, kalkulator zwraca tylko pierwszy komunikat według kolejności z tabeli. Np. 10,567 zł daje „Liczba nie spełnia warunku” (A9). |
+| **R13** | Gdy wejście łamie kilka reguł naraz, kalkulator zwraca tylko pierwszy komunikat według kolejności z tabeli. Np. 10 000,567 zł łamie R9 i R11, a daje tylko „Liczba nie spełnia warunku” (A9). |
 
 ### Forma kalkulatora
 
@@ -97,8 +97,8 @@ Tabela pokazuje kwoty w zapisie polskim. Funkcja przyjmuje i zwraca liczby z kro
 | 2 | 143,56 zł | `Przelew` | 7,18 zł | 150,74 zł | R3, R4, R7 | Typowy: 5% = 7,178 zł, w górę do 7,18 zł |
 | 3 | 200,00 zł | `Gotówka` | 4,00 zł | 209,00 zł | R3, R7, R8 | Typowy: 2% = 4,00 zł oraz osobno „Dodatkowa opłata” 5,00 zł |
 | 4 | 100,00 zł | `Blik` | 2,00 zł | 102,00 zł | R3, R5, R7 | Typowy: 0% = 0,00 zł, podniesione do minimum |
-| 5 | 50,00 zł | `Karta` | 2,00 zł | 52,00 zł | R2, R3, R5, R7 | Brzegowy: najmniejsza kwota koszyka; 2% = 1,00 zł, podniesione do minimum |
-| 6 | 1000,00 zł | `Przelew` | 20,00 zł | 1020,00 zł | R2, R3, R6, R7 | Brzegowy: największa kwota koszyka; 5% = 50,00 zł, obniżone do maksimum |
+| 5 | 50,00 zł | `Karta` | 2,00 zł | 52,00 zł | R3, R5, R7 | Typowy: 2% = 1,00 zł, podniesione do minimum |
+| 6 | 1000,00 zł | `Przelew` | 20,00 zł | 1020,00 zł | R3, R6, R7 | Typowy: 5% = 50,00 zł, obniżone do maksimum |
 | 7 | 0,00 zł | `Karta` | brak | brak | R11 | Brzegowy: „Kwota spoza zakresu” |
 | 8 | -10,00 zł | `Karta` | brak | brak | R9, R13 | Odrzucone wejście: „Liczba nie spełnia warunku” |
 | 9 | 143,567 zł | `Karta` | brak | brak | R9 | Odrzucone wejście: „Liczba nie spełnia warunku” |
@@ -110,12 +110,16 @@ Tabela pokazuje kwoty w zapisie polskim. Funkcja przyjmuje i zwraca liczby z kro
 | 15 | 399,80 zł | `Przelew` | 19,99 zł | 419,79 zł | R3, R6, R7 | Brzegowy: 5% poniżej maksimum |
 | 16 | 400,00 zł | `Przelew` | 20,00 zł | 420,00 zł | R3, R6, R7 | Brzegowy: 5% równe maksimum |
 | 17 | 400,01 zł | `Przelew` | 20,00 zł | 420,01 zł | R3, R4, R6, R7 | Brzegowy: 5% = 20,0005 zł, w górę do 20,01 zł, obniżone do maksimum |
-| 18 | 50,00 zł | `Gotówka` | 2,00 zł | 57,00 zł | R3, R5, R7, R8 | Brzegowy: 2% = 1,00 zł, podniesione do minimum; osobno 5,00 zł |
+| 18 | 50,00 zł | `Gotówka` | 2,00 zł | 57,00 zł | R3, R5, R7, R8 | Typowy: 2% = 1,00 zł, podniesione do minimum; osobno 5,00 zł |
 | 19 | 1000,00 zł | `Gotówka` | 20,00 zł | 1025,00 zł | R3, R6, R7, R8 | Brzegowy: 2% równe maksimum; osobno 5,00 zł, której limit nie obejmuje |
+| 20 | 0,01 zł | `Karta` | 2,00 zł | 2,01 zł | R2, R3, R4, R5, R7 | Brzegowy: najmniejsza kwota koszyka; 2% = 0,0002 zł, w górę do 0,01 zł, podniesione do minimum |
+| 21 | 0,01 zł | `Gotówka` | 2,00 zł | 7,01 zł | R2, R3, R4, R5, R7, R8 | Brzegowy: najmniejsza kwota koszyka; osobno 5,00 zł |
+| 22 | 10 000,00 zł | `Przelew` | 20,00 zł | 10 020,00 zł | R2, R3, R6, R7 | Brzegowy: największa kwota koszyka; 5% = 500,00 zł, obniżone do maksimum |
+| 23 | 10 000,00 zł | `Gotówka` | 20,00 zł | 10 025,00 zł | R2, R3, R6, R7, R8 | Brzegowy: największa kwota koszyka; 2% = 200,00 zł, obniżone do maksimum; osobno 5,00 zł |
 
 Osobnych testów wymagają też przypadki spoza tabeli:
 
-* 49,99 zł i 1000,01 zł (R11), brak kwoty koszyka (R12) oraz wejście łamiące kilka reguł naraz, np. 10,567 zł (R13);
+* 10 000,01 zł (R11), brak kwoty koszyka (R12) oraz wejście łamiące kilka reguł naraz, np. 10 000,567 zł (R13);
 * kwota koszyka `"143.56"`, same spacje, `NaN` i `Infinity` (R9) oraz metody `Gotowka` i `" Karta "` (R10);
 * `surcharge` występuje dla metody `Gotówka`, a dla pozostałych metod nie występuje (R8). Schemat OpenAPI tego nie wykryje;
 * żądania odrzucane przez endpoint (R17) oraz `{}`, które daje `EMPTY_AMOUNT` (R12).
@@ -174,6 +178,7 @@ obowiązuje decyzja z tej tabeli.
 | **A25** | W tekście specyfikacji metodę zapisuje się jako `Blik` (P23). | Nie dotyczy briefu (tylko nazewnictwo) |
 | **A26** | Schemat całej odpowiedzi z błędem w [openapi.yaml](openapi.yaml) nazywa się `ErrorResponse`. Pole `error` pozostaje zgodne z A13 (P24). | Nie dotyczy briefu (tylko nazewnictwo) |
 | **A27** | Żądanie bez nagłówka `Content-Type` jest traktowane jak `application/json`. | Uzupełnia D7 |
+| **A28** | Kwota koszyka wynosi od 0,01 zł do 10 000,00 zł, bo koszyk ([cart.md](cart.md), K3 i K4) nie ma minimum i ma takie samo maksimum. Limity opłaty z R5 i R6 się nie zmieniają. Decyzja z 2026-12-28. | **Zmienia D5**, która przewidywała od 50 zł do 1000 zł |
 
 ## Pytania otwarte
 
