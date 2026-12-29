@@ -1,0 +1,11 @@
+### Kod (agent koder)
+- **Reguły:** K1–K17 z `spec/cart.md` oraz sekcja „Koszyk” z `spec/interface.md`. Kod jest w `src/cart.ts`, testy w `tests/agent/cart.test.ts`.
+- **Sprawdziłem:**
+  - `npm test`: 187 testów przeszło, razem z testami kalkulatora. Testy koszyka obejmują wszystkie 29 przykładów i niezmienniki KN1–KN4.
+  - `npm run typecheck`: bez błędów.
+- **Czego nie zweryfikowałem:**
+  - Niezależnych testów człowieka: nie wolno mi ich czytać ani uruchamiać.
+  - Niezmienników na losowych koszykach: KN3 i KN4 sprawdziłem dla koszyków z jednym produktem, KN2 na jednym koszyku i jego odwrotności, a KN1 na przykładach.
+  - Czy moje testy wykryją celowo zepsuty kod: nie uruchamiałem testów mutacyjnych, bo wolno mi używać tylko dwóch komend powyżej.
+  - Listy, która sama rzuca wyjątek, np. unieważnionego obiektu `Proxy` zamiast koszyka: tu `calculateCart` nadal rzuci wyjątek. Nie dotyczy to danych z JSON. Wyjątek przy odczycie pojedynczej pozycji daje `INVALID_ITEM` (zabezpieczenie dodane na prośbę autora, sprawdzone testem).
+  - Bardzo dużych koszyków: nie mierzyłem czasu działania.
