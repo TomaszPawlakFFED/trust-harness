@@ -1,0 +1,11 @@
+### Kod (agent koder)
+- **Reguły:** P1–P16 i PN1–PN3 z `spec/receipt.md`, a przez nie K1, K6, K9, K13, K15 i K16 z koszyka oraz R3, R7, R8, R10 i R17 z kalkulatora. Nazwy pól i funkcji z `spec/interface.md`, kształt odpowiedzi z `spec/openapi.yaml`.
+- **Zmiany:** nowe `src/receipt.ts`, `src/checkout.ts` i `tests/agent/receipt.test.ts`. W `src/cart.ts` tylko słowo `export` przy katalogu. W `src/server.ts` nowa ścieżka `POST /receipts`, a odczyt żądania przeniesiony ze starej ścieżki do funkcji `readBody`, której używają obie.
+- **Sprawdziłem:** `npm test`: 225 testów, wszystkie przeszły, w tym niezmienione testy koszyka, kalkulatora i starej ścieżki. `npm run typecheck`: bez błędów.
+- **Czego nie zweryfikowałem:**
+  - Niezależnych testów człowieka: nie znam ich i nie uruchamiałem.
+  - Zgodności odpowiedzi ze schematem z `spec/openapi.yaml` automatycznym narzędziem. Pola porównałem tylko w swoich testach.
+  - Czy moje testy wykryłyby celowo wprowadzone błędy: nie uruchamiałem testów mutacyjnych. Testy napisałem przed kodem, ale pierwszy raz uruchomiłem je dopiero z gotowym kodem, więc nie widziałem, jak zawodzą.
+  - Zerwanego połączenia na `/receipts`. Test ma tylko stara ścieżka.
+  - Bardzo dużych żądań i wielu żądań naraz: specyfikacja o nich nie mówi.
+  - Przypadków poza umową: metoda spoza słownika i produkt spoza katalogu podane wprost do `createReceipt` oraz niepoprawna data.

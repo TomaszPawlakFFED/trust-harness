@@ -19,7 +19,7 @@ const MAX_AMOUNT = 10_000_00;
 const MAX_QUANTITY = 99;
 
 // Wyrażenia z flagą `i` zamiast toLowerCase(), tak jak w kalkulatorze: znak kelwina (U+212A) to nie „k”.
-const CATALOG = [
+export const CATALOG = [
   { name: 'Plecak', pattern: /^Plecak$/i, price: 119_00 },
   { name: 'Lampka', pattern: /^Lampka$/i, price: 81_00 },
   { name: 'Kubek', pattern: /^Kubek$/i, price: 24_56 },
