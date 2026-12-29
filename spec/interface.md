@@ -132,6 +132,8 @@ export function createReceipt(
 - Dla metody innej niż `Gotówka` pole `surcharge` jest pominięte, a nie ustawione na `undefined` (P7). Innych pól nie ma.
 - Katalog cen ma jedno miejsce: `src/cart.ts`. Paragon z niego korzysta i nie ma własnej kopii cen.
   Jedyna dozwolona zmiana w `src/cart.ts` to wyeksportowanie istniejącego katalogu.
+- Poza umową są wywołania, które nie zdarzają się przez `checkout`: metoda niepasująca do wyniku kalkulatora, metoda spoza słownika
+  i produkt spoza katalogu. Nie testuje się ich i nie pisze się dla nich osobnej obsługi (decyzja autora z 2026-12-29).
 
 ## Zakupy
 
@@ -152,6 +154,7 @@ export function checkout(cart: unknown, paymentMethod: unknown, generatedAt: Dat
 - Najpierw koszyk. Gdy jest odrzucony, wynikiem są tylko jego błędy (P12).
 - Potem kalkulator z kwotą koszyka i metodą płatności. Jego błąd to lista z jednym błędem (P11).
 - Błędy mają te same pola `code` i `error`, bez zmian. Wynik z błędami ma tylko pole `errors`.
+- `generatedAt` jest zawsze poprawną datą, bo podaje ją serwer. Niepoprawna data jest poza umową (decyzja autora z 2026-12-29).
 
 ## Endpoint paragonu
 
@@ -161,4 +164,4 @@ export function checkout(cart: unknown, paymentMethod: unknown, generatedAt: Dat
 - Inne pola żądania, np. `total` albo `generatedAt`, są ignorowane (P5, P14).
 - Paragon to status 200, a błędy to status 400 i `{ "errors": [...] }` (P11).
 - Nieczytelne żądanie (przypadki z R17) to status 400 i `{ "errors": [{ "code": "MALFORMED_REQUEST", "error": "Niepoprawne żądanie" }] }` (P13). `{}` jest czytelne i daje `MISSING_CART`.
-- Każda odpowiedź ma `Content-Type: application/json`.
+- Każda odpowiedź ma `Content-Type: application/json`. Liczy się typ, więc dopisek z kodowaniem, np. `; charset=utf-8`, jest dozwolony (decyzja autora z 2026-12-29).
