@@ -6,6 +6,7 @@ const suites = [
   ['Testy agenta', 'agent'],
   ['Akceptacyjne', 'acceptance'],
   ['Właściwości', 'properties'],
+  ['Integracyjne', 'integration'],
   ['Kontrakt', 'contract'],
 ];
 

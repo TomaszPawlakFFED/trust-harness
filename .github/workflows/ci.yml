@@ -40,6 +40,10 @@ jobs:
         id: properties
         if: ${{ !cancelled() }}
         run: npm run test:properties -- --reporter=default --reporter=json --outputFile.json=reports/properties.json
+      - name: Testy integracyjne
+        id: integration
+        if: ${{ !cancelled() }}
+        run: npm run test:integration -- --reporter=default --reporter=json --outputFile.json=reports/integration.json
       - name: Testy kontraktu
         id: contract
         if: ${{ !cancelled() }}

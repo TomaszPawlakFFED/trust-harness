@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
-  title: Kalkulator opłat za płatność
-  version: 0.2.0
+  title: Kalkulator opłat za płatność i paragon
+  version: 0.3.0
   description: |
-    Liczy opłatę za metodę płatności i sumę do zapłaty.
-    Reguły (R), decyzje (A) i numery przykładów pochodzą ze specyfikacji `spec/fee-calculator.md`.
+    Liczy opłatę za metodę płatności i sumę do zapłaty. Tworzy paragon z koszyka i metody płatności.
+    Reguły (R), decyzje (A) i numery przykładów pochodzą ze specyfikacji `spec/fee-calculator.md`,
+    reguły (K) z `spec/cart.md`, a reguły (P) z `spec/receipt.md`.
     W razie rozbieżności specyfikacja ma pierwszeństwo przed tym plikiem (A20).
 
     Wszystkie kwoty są w PLN, wyrażone w złotych, jako liczby z kropką dziesiętną (R1).
@@ -14,6 +15,8 @@ security: []
 tags:
   - name: fees
     description: Opłaty za metodę płatności
+  - name: receipts
+    description: Paragony
 
 paths:
   /fees/calculate:
@@ -54,6 +57,51 @@ paths:
                   $ref: '#/components/examples/Przyklad6PrzelewResponse'
         '400':
           $ref: '#/components/responses/RejectedInput'
+
+  /receipts:
+    post:
+      tags: [receipts]
+      operationId: createReceipt
+      summary: Utwórz paragon
+      description: Paragonu się nie zapisuje, każde żądanie tworzy nowy (P2).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptRequest'
+            examples:
+              przyklad-1-gotowka:
+                $ref: '#/components/examples/Paragon1GotowkaRequest'
+              przyklad-10-przelew:
+                $ref: '#/components/examples/Paragon10PrzelewRequest'
+      responses:
+        '200':
+          description: Paragon dla poprawnego koszyka i znanej metody płatności.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+              examples:
+                przyklad-1-gotowka:
+                  $ref: '#/components/examples/Paragon1GotowkaResponse'
+                przyklad-10-przelew:
+                  $ref: '#/components/examples/Paragon10PrzelewResponse'
+        '400':
+          description: Odrzucony koszyk, nieznana metoda płatności albo nieczytelne żądanie (P11–P13). Paragon nie powstaje.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptErrorResponse'
+              examples:
+                przyklad-6-za-duzo-sztuk:
+                  $ref: '#/components/examples/Paragon6ZaDuzoSztukResponse'
+                przyklad-8-nieznana-metoda:
+                  $ref: '#/components/examples/Paragon8NieznanaMetodaResponse'
+                przyklad-11-tylko-bledy-koszyka:
+                  $ref: '#/components/examples/Paragon11TylkoBledyKoszykaResponse'
+                p13-nieczytelne-zadanie:
+                  $ref: '#/components/examples/ParagonP13NieczytelneZadanieResponse'
 
 components:
   schemas:
@@ -207,6 +255,218 @@ components:
           type: string
           const: Niepoprawne żądanie
 
+    ReceiptRequest:
+      type: object
+      description: |
+        Koszyk i metoda płatności. Schemat jest dokumentacją, tak jak w `FeeRequest`: wejście sprawdzają funkcje, a nie walidator.
+        Inne pola, np. kwoty albo data od klienta, są ignorowane (P5, P14).
+      required: [cart, paymentMethod]
+      properties:
+        cart:
+          type: array
+          minItems: 1
+          description: Koszyk. Kilka pozycji z tym samym produktem łączy się w jedną (K6).
+          items:
+            type: object
+            description: Pozycja koszyka. Cena podana przez klienta jest ignorowana (K10).
+            required: [product, quantity]
+            properties:
+              product:
+                type: string
+                description: Nazwa produktu z katalogu (K1). Wielkość liter nie ma znaczenia (K9).
+              quantity:
+                type: integer
+                minimum: 1
+                maximum: 99
+                description: Liczba sztuk (K5). Limit dotyczy sztuk jednego produktu razem.
+        paymentMethod:
+          $ref: '#/components/schemas/FeeRequest/properties/paymentMethod'
+
+    Receipt:
+      type: object
+      description: |
+        Paragon. Kwoty są w złotych (P15). Pole `surcharge` występuje zawsze dla metody `Gotówka` i nigdy dla innych (P7).
+        Schemat nie sprawdza rachunków, np. czy suma się zgadza (P8). To zadanie testów.
+      additionalProperties: false
+      required: [generatedAt, items, amount, paymentMethod, fee, total]
+      properties:
+        generatedAt:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+          description: Data i godzina wygenerowania według zegara serwera, w UTC, ISO 8601 (P5).
+        items:
+          type: array
+          minItems: 1
+          maxItems: 5
+          description: Pozycje po połączeniu, w kolejności z koszyka (P4).
+          items:
+            $ref: '#/components/schemas/ReceiptItem'
+        amount:
+          type: number
+          minimum: 1.1
+          maximum: 10000
+          description: Kwota koszyka (P9).
+        paymentMethod:
+          type: string
+          enum: [Karta, Blik, Przelew, Gotówka]
+          description: Metoda płatności nazwą ze słownika (P10).
+        fee:
+          type: number
+          minimum: 2
+          maximum: 20
+          description: Opłata z kalkulatora, bez dodatkowej opłaty (P3, P7).
+        surcharge:
+          $ref: '#/components/schemas/Surcharge'
+        total:
+          type: number
+          minimum: 3.1
+          maximum: 10025
+          description: Suma z kalkulatora (P8).
+      if:
+        properties:
+          paymentMethod: { const: Gotówka }
+      then:
+        required: [surcharge]
+      else:
+        properties:
+          surcharge: false
+
+    ReceiptItem:
+      type: object
+      additionalProperties: false
+      required: [product, quantity, price, value]
+      properties:
+        product:
+          type: string
+          enum: [Plecak, Lampka, Kubek, Notes, Naklejka]
+          description: Nazwa produktu z katalogu (K1, K16).
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+          description: Liczba sztuk po połączeniu pozycji.
+        price:
+          type: number
+          description: Cena za sztukę z katalogu (P1, P6).
+        value:
+          type: number
+          description: Wartość pozycji z wyniku koszyka (P6).
+
+    ReceiptErrorResponse:
+      type: object
+      description: |
+        Zawsze lista błędów (P11). Odrzucony koszyk zwraca wszystkie swoje błędy, a błąd metody płatności
+        pojawia się tylko przy poprawnym koszyku (P12).
+      additionalProperties: false
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ReceiptError'
+
+    ReceiptError:
+      description: Kody i komunikaty koszyka (K17) i kalkulatora (R10, R17), bez zmian (P11).
+      oneOf:
+        - $ref: '#/components/schemas/EmptyCartError'
+        - $ref: '#/components/schemas/MissingCartError'
+        - $ref: '#/components/schemas/InvalidItemError'
+        - $ref: '#/components/schemas/UnknownProductError'
+        - $ref: '#/components/schemas/InvalidQuantityError'
+        - $ref: '#/components/schemas/CartAmountTooHighError'
+        - $ref: '#/components/schemas/UnknownPaymentMethodError'
+        - $ref: '#/components/schemas/MalformedRequestError'
+      discriminator:
+        propertyName: code
+        mapping:
+          EMPTY_CART: '#/components/schemas/EmptyCartError'
+          MISSING_CART: '#/components/schemas/MissingCartError'
+          INVALID_ITEM: '#/components/schemas/InvalidItemError'
+          UNKNOWN_PRODUCT: '#/components/schemas/UnknownProductError'
+          INVALID_QUANTITY: '#/components/schemas/InvalidQuantityError'
+          CART_AMOUNT_TOO_HIGH: '#/components/schemas/CartAmountTooHighError'
+          UNKNOWN_PAYMENT_METHOD: '#/components/schemas/UnknownPaymentMethodError'
+          MALFORMED_REQUEST: '#/components/schemas/MalformedRequestError'
+
+    EmptyCartError:
+      type: object
+      additionalProperties: false
+      description: Pusty koszyk (K7).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: EMPTY_CART
+        error:
+          type: string
+          const: 'Koszyk jest pusty'
+
+    MissingCartError:
+      type: object
+      additionalProperties: false
+      description: Brak koszyka albo wartość, która nie jest listą (K7).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: MISSING_CART
+        error:
+          type: string
+          const: 'Brak koszyka'
+
+    InvalidItemError:
+      type: object
+      additionalProperties: false
+      description: Pozycja bez nazwy produktu albo nie do odczytania (K14).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: INVALID_ITEM
+        error:
+          type: string
+          pattern: '^Niepoprawna pozycja nr [1-9]\d*$'
+
+    UnknownProductError:
+      type: object
+      additionalProperties: false
+      description: Produkt spoza katalogu (K9).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: UNKNOWN_PRODUCT
+        error:
+          type: string
+          pattern: '^Nieznany produkt: '
+
+    InvalidQuantityError:
+      type: object
+      additionalProperties: false
+      description: Zła liczba sztuk (K5, K6).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: INVALID_QUANTITY
+        error:
+          type: string
+          pattern: '^Zła liczba sztuk produktu [\s\S]+: dozwolone są liczby całkowite, razem od 1 do 99$'
+
+    CartAmountTooHighError:
+      type: object
+      additionalProperties: false
+      description: Kwota koszyka powyżej maksimum (K4).
+      required: [code, error]
+      properties:
+        code:
+          type: string
+          const: CART_AMOUNT_TOO_HIGH
+        error:
+          type: string
+          const: 'Kwota koszyka przekracza 10 000,00 zł'
+
   responses:
     RejectedInput:
       description: Odrzucone wejście (R9–R12) albo nieczytelne żądanie (R17). Odpowiedź nie zawiera opłaty ani sumy.
@@ -279,3 +539,59 @@ components:
     R17NieczytelneZadanieResponse:
       summary: 'Spoza tabeli przykładów: niepoprawny JSON (R17)'
       value: { code: MALFORMED_REQUEST, error: Niepoprawne żądanie }
+    Paragon1GotowkaRequest:
+      summary: 'Paragon, przykład 1: 1 × Plecak, 1 × Lampka, Gotówka'
+      value:
+        cart:
+          - { product: Plecak, quantity: 1 }
+          - { product: Lampka, quantity: 1 }
+        paymentMethod: Gotówka
+    Paragon1GotowkaResponse:
+      summary: 'Paragon, przykład 1: 200,00 + 4,00 + 5,00 = 209,00 zł'
+      value:
+        generatedAt: '2026-12-29T13:05:00.000Z'
+        items:
+          - { product: Plecak, quantity: 1, price: 119.00, value: 119.00 }
+          - { product: Lampka, quantity: 1, price: 81.00, value: 81.00 }
+        amount: 200.00
+        paymentMethod: Gotówka
+        fee: 4.00
+        surcharge: { label: Dodatkowa opłata, amount: 5.00 }
+        total: 209.00
+    Paragon10PrzelewRequest:
+      summary: 'Paragon, przykład 10: 2 × kubek, 1 × Kubek, Przelew'
+      value:
+        cart:
+          - { product: kubek, quantity: 2 }
+          - { product: Kubek, quantity: 1 }
+        paymentMethod: Przelew
+    Paragon10PrzelewResponse:
+      summary: 'Paragon, przykład 10: jedna pozycja, 73,68 + 3,69 = 77,37 zł'
+      value:
+        generatedAt: '2026-12-29T13:05:00.000Z'
+        items:
+          - { product: Kubek, quantity: 3, price: 24.56, value: 73.68 }
+        amount: 73.68
+        paymentMethod: Przelew
+        fee: 3.69
+        total: 77.37
+    Paragon6ZaDuzoSztukResponse:
+      summary: 'Paragon, przykład 6: 100 × Naklejka, Blik'
+      value:
+        errors:
+          - { code: INVALID_QUANTITY, error: 'Zła liczba sztuk produktu Naklejka: dozwolone są liczby całkowite, razem od 1 do 99' }
+    Paragon8NieznanaMetodaResponse:
+      summary: 'Paragon, przykład 8: 1 × Plecak, 1 × Kubek, Czek'
+      value:
+        errors:
+          - { code: UNKNOWN_PAYMENT_METHOD, error: Nieznana metoda płatności }
+    Paragon11TylkoBledyKoszykaResponse:
+      summary: 'Paragon, przykład 11: 1 × Rower, Czek. Błędu metody nie ma (P12)'
+      value:
+        errors:
+          - { code: UNKNOWN_PRODUCT, error: 'Nieznany produkt: Rower' }
+    ParagonP13NieczytelneZadanieResponse:
+      summary: 'Paragon, spoza tabeli przykładów: puste body (P13)'
+      value:
+        errors:
+          - { code: MALFORMED_REQUEST, error: Niepoprawne żądanie }

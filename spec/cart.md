@@ -95,13 +95,9 @@ Każdy niezmiennik obowiązuje dla każdego poprawnego koszyka.
 * **KN4. Dołożenie sztuki.** Dołożenie jednej sztuki produktu podnosi kwotę koszyka dokładnie o cenę tego produktu,
   o ile koszyk po zmianie też jest poprawny. Np. 2 × Kubek = 49,12 zł, a 3 × Kubek = 73,68 zł, czyli o 24,56 zł więcej. (K2, K11, decyzja 13)
 
-## Odłożone
-
-11. Jaka jest „jedna rzecz, która nie może się zdarzyć”? Autor wraca do tego w E3 (decyzja 11).
-
 ## Pytania otwarte
 
-Brak. Pytania 1–10 i 12–14 są zamknięte, a pytanie 11 jest odłożone.
+Brak. Pytania 1–14 są zamknięte.
 
 ### Zamknięte
 
@@ -117,6 +113,7 @@ Brak. Pytania 1–10 i 12–14 są zamknięte, a pytanie 11 jest odłożone.
 | 8 | Co z liczbą sztuk równą 0, ujemną, ułamkową albo niepodaną? | To błąd (K5) |
 | 9 | Co z produktem spoza katalogu? | To błąd, który odrzuca cały koszyk (K8, K9) |
 | 10 | Co zwraca odrzucony koszyk? | Wszystkie błędy, każdy z kodem i zatwierdzonym komunikatem (K12, K17) |
+| 11 | Jaka jest „jedna rzecz, która nie może się zdarzyć”? | Suma na paragonie różna od sumy z kalkulatora (PN1 w [receipt.md](receipt.md); decyzja autora z 2026-12-29) |
 | 12 | Jakie są pozostałe ręcznie policzone przykłady? | Przykłady 10 i 11 |
 | 13 | W jakiej kolejności zwracać pozycje i błędy i którą nazwę podawać? | W kolejności z koszyka, K4 na końcu (K15); w wyniku nazwa z katalogu, w błędzie zapis klienta (K16) |
 | 14 | Co wskazuje błąd pozycji bez nazwy produktu? | Numer pozycji (K14) |
