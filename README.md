@@ -33,8 +33,8 @@ Diagram samych reguł kalkulatora: [docs/fee-scenarios.md](docs/fee-scenarios.md
 ## Jak to działa
 
 1. **[Specyfikacja](spec/fee-calculator.md)** jest źródłem prawdy. Agent nie może jej zmieniać.
-2. **Agent** pisze kod i własne testy. Plików niezależnych testów (akceptacyjnych, właściwości i kontraktu) nie może czytać ani zmieniać, ale w pętli naprawy dostaje skrót błędów: nazwę testu, wartość oczekiwaną i otrzymaną.
-3. **Bramki w CI** uruchamiają cztery zestawy testów: agenta, akceptacyjne, właściwości i kontraktu. Wymagają też wyniku mutacyjnego co najmniej 90%, ale ten próg dotyczy tylko `src/fee-calculator.ts`, bez `src/server.ts`. Bramka `ewaluacja`, która czytała zapisany wynik ewaluacji modelu, jest od 28.12.2026 wyłączona: żaden model nie liczy tu teraz opłat. Wróci razem z agentem, który liczy.
+2. **Agent** pisze kod i własne testy. Plików niezależnych testów (akceptacyjnych, właściwości, integracyjnych i kontraktu) nie może czytać ani zmieniać, ale w pętli naprawy dostaje skrót błędów: nazwę testu, wartość oczekiwaną i otrzymaną.
+3. **Bramki w CI** uruchamiają pięć zestawów testów: agenta, akceptacyjne, właściwości, integracyjne i kontraktu. Wymagają też wyniku mutacyjnego co najmniej 90%, ale ten próg dotyczy tylko `src/fee-calculator.ts`, bez `src/server.ts`. Bramka `ewaluacja`, która czytała zapisany wynik ewaluacji modelu, jest od 28.12.2026 wyłączona: żaden model nie liczy tu teraz opłat. Wróci razem z agentem, który liczy.
 4. **Ochrona:** zmiana niezależnych testów, specyfikacji, bramek albo kodu liczącego pieniądze wymaga zgody człowieka.
 5. **Pętla naprawy** daje agentowi najwyżej 3 próby i 5 minut. Potem decyduje człowiek.
 
@@ -68,6 +68,7 @@ npm ci
 npm test
 npm run test:acceptance
 npm run test:properties
+npm run test:integration
 npm run test:contract
 ```
 

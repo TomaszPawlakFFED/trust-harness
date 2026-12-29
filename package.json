@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test:acceptance": "vitest run tests/acceptance",
     "test:properties": "vitest run tests/properties",
+    "test:integration": "vitest run tests/integration",
     "test:contract": "vitest run tests/contract",
     "mutation:agent": "stryker run stryker.agent.config.json",
     "mutation:acceptance": "stryker run stryker.acceptance.config.json"
