@@ -1,7 +1,7 @@
 // Składa pakiet dowodów z raportów testów. Brak raportu to „niezweryfikowane”, nigdy „pass”.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { MUTATION_THRESHOLD, scoreByFile } from './mutation-score.mjs';
 
-const MUTATION_THRESHOLD = 90;
 const suites = [
   ['Testy agenta', 'agent'],
   ['Akceptacyjne', 'acceptance'],
@@ -27,14 +27,9 @@ const rows = suites.map(([name, file]) => {
 
 const mutation = read('reports/mutation/acceptance.json');
 if (mutation) {
-  const statuses = Object.values(mutation.files).flatMap((file) => file.mutants.map((mutant) => mutant.status));
-  const count = (...names) => statuses.filter((status) => names.includes(status)).length;
-  const killed = count('Killed', 'Timeout');
-  const all = killed + count('Survived', 'NoCoverage');
-  const score = all === 0 ? 0 : (100 * killed) / all;
-  const ignored = count('Ignored');
-  const status = score >= MUTATION_THRESHOLD && ignored === 0 ? '✅ pass' : '❌ fail';
-  rows.push(`| Mutacje | ${status} | ${score.toFixed(2)}% (${killed} z ${all}), próg ${MUTATION_THRESHOLD}%, wyłączone: ${ignored} |`);
+  for (const { file, killed, all, score, ignored, passed } of scoreByFile(mutation)) {
+    rows.push(`| Mutacje, ${file} | ${passed ? '✅ pass' : '❌ fail'} | ${score.toFixed(2)}% (${killed} z ${all}), próg ${MUTATION_THRESHOLD}%, wyłączone: ${ignored} |`);
+  }
 } else {
   rows.push(missing('Mutacje'));
 }

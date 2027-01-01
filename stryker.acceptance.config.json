@@ -1,9 +1,10 @@
 {
   "testRunner": "vitest",
   "vitest": { "configFile": "vitest.acceptance.config.ts" },
-  "mutate": ["src/fee-calculator.ts"],
+  "mutate": ["src/fee-calculator.ts", "src/cart.ts", "src/receipt.ts", "src/checkout.ts"],
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "progress", "html", "json"],
+  "clearTextReporter": { "reportTests": false, "logTests": false, "reportMutants": false },
   "htmlReporter": { "fileName": "reports/mutation/acceptance.html" },
   "jsonReporter": { "fileName": "reports/mutation/acceptance.json" },
   "thresholds": { "high": 95, "low": 90, "break": 90 }
