@@ -11,7 +11,7 @@
     "test:integration": "vitest run tests/integration",
     "test:contract": "vitest run tests/contract",
     "mutation:agent": "stryker run stryker.agent.config.json",
-    "mutation:acceptance": "stryker run stryker.acceptance.config.json"
+    "mutation:acceptance": "stryker run stryker.acceptance.config.json && node scripts/gates/mutation-gate.mjs"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.2.0",

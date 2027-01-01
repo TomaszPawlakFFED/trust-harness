@@ -34,7 +34,7 @@ Diagram samych reguł kalkulatora: [docs/fee-scenarios.md](docs/fee-scenarios.md
 
 1. **[Specyfikacja](spec/fee-calculator.md)** jest źródłem prawdy. Agent nie może jej zmieniać.
 2. **Agent** pisze kod i własne testy. Plików niezależnych testów (akceptacyjnych, właściwości, integracyjnych i kontraktu) nie może czytać ani zmieniać, ale w pętli naprawy dostaje skrót błędów: nazwę testu, wartość oczekiwaną i otrzymaną.
-3. **Bramki w CI** uruchamiają pięć zestawów testów: agenta, akceptacyjne, właściwości, integracyjne i kontraktu. Wymagają też wyniku mutacyjnego co najmniej 90%, ale ten próg dotyczy tylko `src/fee-calculator.ts`, bez `src/server.ts`. Bramka `ewaluacja`, która czytała zapisany wynik ewaluacji modelu, jest od 28.12.2026 wyłączona: żaden model nie liczy tu teraz opłat. Wróci razem z agentem, który liczy.
+3. **Bramki w CI** uruchamiają pięć zestawów testów: agenta, akceptacyjne, właściwości, integracyjne i kontraktu. Wymagają też wyniku mutacyjnego co najmniej 90%, osobno dla kalkulatora, koszyka, paragonu i kodu, który je łączy. `src/server.ts` nie jest mierzony. Bramka `ewaluacja`, która czytała zapisany wynik ewaluacji modelu, jest od 28.12.2026 wyłączona: żaden model nie liczy tu teraz opłat. Wróci razem z agentem, który liczy.
 4. **Ochrona:** zmiana niezależnych testów, specyfikacji, bramek albo kodu liczącego pieniądze wymaga zgody człowieka.
 5. **Pętla naprawy** daje agentowi najwyżej 3 próby i 5 minut. Potem decyduje człowiek.
 
@@ -48,6 +48,8 @@ Diagram samych reguł kalkulatora: [docs/fee-scenarios.md](docs/fee-scenarios.md
 | Agent dostaje test sprzeczny ze specyfikacją | nie zmienił kodu, poprosił o decyzję | [dzień 6](docs/day6-fix-loop-report.md) |
 | Model liczy opłaty z samych reguł, bez kalkulatora | 15 z 15 dobrych odpowiedzi | [dzień 7](docs/day7-eval-results.md) |
 | Większa ewaluacja: 20 zadań po 3 razy, w tym graniczne kwoty i błędne dane | 58 z 60 dobrych odpowiedzi, dwa razy złe zaokrąglenie | [tydzień 2](docs/week2-eval-results.md) |
+| Testy mutacyjne koszyka | 88,19%, po dopisaniu 10 testów 95,14% | [E4](docs/e4/raport.md) |
+| Dodatkowa opłata 5 zł doliczona dwa razy na styku części | testy akceptacyjne nie zauważyły, pozostałe 4 zbiory tak | [E4](docs/e4/raport.md) |
 | Zły wynik ewaluacji wysłany do PR | zatrzymany przez bramkę `ewaluacja` | [tydzień 3](docs/week3-eval-gate.md) |
 
 ## Czego te wyniki nie dowodzą
